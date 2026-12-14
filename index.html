@@ -149,7 +149,6 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .si .pl,.si .nt{font-size:14px;color:var(--mute);line-height:1.5}
 .pl{display:flex;gap:4px;align-items:flex-start}.pl .pn{flex:none}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center;font-size:15px}
-#dpAdd{margin-top:12px;width:100%}
 @media(max-width:900px){.calw{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.cbox{padding:10px;border-radius:18px}.g7{gap:2px}.cd{min-height:58px;padding:4px 2px;align-items:center}.ch{font-size:0;width:8px;height:8px;padding:0;border-radius:50%}.cd .chs{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}}
 </style>
@@ -180,7 +179,6 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
       <div class="dp" aria-live="polite">
         <h3 id="dpTitle">―</h3>
         <div id="dpList"></div>
-        <button class="btn ghost" id="dpAdd" type="button" hidden>この日に予定を追加</button>
       </div>
     </div>
   </div>
@@ -229,8 +227,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
   <div class="wrap">
     <div class="txt">
       <h2>音楽の楽しさと、<br>仲間とのつながりを。</h2>
-      <p>吹奏楽を愛する仲間が集まり、音楽の楽しさと仲間とのつながりを大切にする団です。</p>
-      <p>演奏の上手さを競うのではなく、一人ひとりの「音楽を楽しむ心」を尊重し、互いに思いやりを持って音楽と交流を楽しみます。合宿やレクリエーションなども行い、団員同士の親睦を深めていきます。</p>
+      <p style="text-indent:1em">吹奏楽を愛する仲間が集まり、音楽の楽しさと仲間とのつながりを大切にする団です。演奏の上手さを競うのではなく、一人ひとりの「音楽を楽しむ心」を尊重し、互いに思いやりを持って音楽と交流を楽しみます。合宿やレクリエーションなども行い、団員同士の親睦を深めていきます。</p>
     </div>
     <div class="vals">
       <div class="val"><i>♪</i><div><b>吹奏楽を一緒に楽しみたい方</b><span>経験者・ブランクがある方もOK！</span></div></div>
@@ -946,7 +943,6 @@ function renderDay(){
   const [y,m]=[d.getFullYear(),d.getMonth()];
   const list=monthEvents(y,m).filter(s=>s.date===sel);
   $('dpList').innerHTML=list.length?list.map(siHtml).join(''):'<div class="empty">この日の予定はありません。</div>';
-  $('dpAdd').hidden=!(unlocked&&db);
 }
 $('calGrid').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;sel=c.dataset.d;
   $('calGrid').querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b===c));renderDay()});
@@ -954,7 +950,6 @@ const shift=n=>{const d=new Date(view.y,view.m+n,1);view={y:d.getFullYear(),m:d.
 $('calPrev').addEventListener('click',()=>shift(-1));
 $('calNext').addEventListener('click',()=>shift(1));
 $('calToday').addEventListener('click',()=>{view={y:now0.getFullYear(),m:now0.getMonth()};sel=today();renderSchedule()});
-$('dpAdd').addEventListener('click',()=>{const d=parse(sel);eSel=sel;eView={y:d.getFullYear(),m:d.getMonth()};resetS();openEditor();$('fKind').focus()});
 
 function renderNews(){
   const NN=1;$('nMore').hidden=news.length<=NN;
