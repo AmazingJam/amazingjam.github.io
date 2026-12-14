@@ -195,6 +195,9 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .nimg:nth-child(even)::before{background:rgba(79,209,176,.7);transform:rotate(4deg)}
 .nimg::after{content:"";position:absolute;inset:0;z-index:2}
 .nimg,.nimgs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.ntq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:700;margin-top:-2px}
+.ntq button{min-height:38px;padding:4px 14px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:14px;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.ntq button:active{transform:translate(2px,2px);box-shadow:none}
 .nph{display:grid;gap:8px}.nphl{font-size:13px;font-weight:700}
 .nph .btn{justify-self:start}
 .nphs{display:flex;flex-wrap:wrap;gap:8px}.nphs:empty{display:none}
@@ -324,11 +327,24 @@ footer .copy{grid-column:1/-1;font-size:13px;opacity:.6;border-top:1px solid rgb
     <div>
       <h2>お問い合わせ</h2>
       <p>見学・体験のお申込みやご質問など、お気軽にお問い合わせください。</p>
-      <p style="margin:16px 0 0;font-weight:700">Amazing Jam♪ 事務局</p>
+      <form class="cf" id="qForm" novalidate>
+        <label><span>お名前<em>必須</em></span><input type="text" name="name" id="qName" maxlength="40" autocomplete="name" required></label>
+        <label><span>メールアドレス<em>必須</em></span><input type="email" name="email" id="qMail" maxlength="100" autocomplete="email" inputmode="email" required></label>
+        <label><span>ご用件</span><select name="kind" id="qKind">
+          <option>見学・体験の申し込み</option><option>入団について</option><option>演奏のご依頼</option><option>その他のご質問</option>
+        </select></label>
+        <label><span>内容<em>必須</em></span><textarea name="message" id="qMsg" maxlength="2000" required placeholder="見学希望の日にち・担当楽器・経験の有無などをお書きください"></textarea></label>
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="cfmsg" id="qMsgBox" role="status" aria-live="polite"></p>
+        <button class="btn pk" type="submit" id="qSend">送信する</button>
+      </form>
+    </div>
+    <div class="cinfo">
+      <p style="margin:0;font-weight:700">Amazing Jam♪ 事務局</p>
       <div class="mail"><a href="mailto:amazingjam.1201@gmail.com">amazingjam.1201@gmail.com</a></div>
       <button class="btn ghost" id="cpBtn" type="button">アドレスをコピー</button>
+      <div class="logo" role="img" aria-label="Amazing Jam♪" style="margin-top:28px"></div>
     </div>
-    <div><div class="logo" role="img" aria-label="Amazing Jam♪"></div></div>
     <div class="copy">© Amazing Jam♪</div>
   </div>
 </footer>
@@ -580,6 +596,21 @@ footer h2{color:var(--ink)}
 footer .mail a{color:#fff;text-shadow:2px 2px 0 var(--ink)}
 footer .logo{background:#fff;filter:drop-shadow(3px 3px 0 var(--ink))}
 footer .copy{opacity:.8;border-top:2px dashed var(--ink)}
+footer .wrap{align-items:start}
+.cinfo{padding-top:70px}
+@media(max-width:820px){.cinfo{padding-top:0}}
+/* お問い合わせフォーム */
+.cf{display:grid;gap:12px;margin-top:18px;background:#fff;border:var(--bd);border-radius:22px;box-shadow:var(--sh);padding:20px}
+.cf label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--ink)}
+.cf em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--pink);border-radius:999px;padding:0 8px;margin-left:6px;justify-self:start;display:inline-block}
+.cf input,.cf select,.cf textarea{font:inherit;font-weight:500;font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--ink);background:#fffaf0;color:var(--ink);width:100%}
+.cf textarea{min-height:130px;resize:vertical}
+.cf input:focus,.cf textarea:focus,.cf select:focus{outline:none;box-shadow:0 0 0 3px var(--yel)}
+.cf .bad{border-color:var(--pink);background:#fff1ef}
+.cf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cfmsg{margin:0;min-height:1.4em;font-size:14px;font-weight:700;color:var(--pink)}
+.cfmsg.okm{color:#178a6d}
+#qSend{justify-self:start;min-width:180px}
 #cpBtn{background:#fff;border-color:var(--ink);color:var(--ink)}
 
 /* 三本線メニュー（スマホ・タブレット幅） */
@@ -697,6 +728,7 @@ footer .copy{opacity:.8;border-top:2px dashed var(--ink)}
       <form class="fm" id="nForm">
         <label>日付<input type="date" id="nDate" required></label>
         <label>タイトル<input type="text" id="nTitle" maxlength="60" required></label>
+        <div class="full ntq"><span>よく使うタイトル：</span><button type="button" data-nt="出演情報！">出演情報！</button><button type="button" data-nt="演奏しました！">演奏しました！</button></div>
         <label class="full">本文<textarea id="nBody" maxlength="600"></textarea></label>
         <div class="full nph">
           <span class="nphl">写真（3枚まで・自動で小さくします）</span>
@@ -1056,6 +1088,7 @@ $('nEdit').addEventListener('click',e=>{
 });
 function resetN(){nEditing=null;$('nForm').reset();$('nDate').value=today();nPh=[];renderNPh();$('nSave').textContent='追加する';$('nCancel').hidden=true}
 $('nCancel').addEventListener('click',resetN);
+document.querySelector('.ntq').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(!b)return;$('nTitle').value=b.dataset.nt;$('nTitle').focus()});
 /* 写真：選んだ画像を縮小してJPEGにする（1枚 約250KB以内） */
 function renderNPh(){
   $('nPhotos').innerHTML=nPh.map((p,i)=>`<div style="background-image:url(${p})"><button type="button" data-phd="${i}" aria-label="この写真を外す">×</button></div>`).join('');
@@ -1266,6 +1299,32 @@ const topBtn=$('toTop');
 const onScroll=()=>topBtn.classList.toggle('show',scrollY>500);
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 topBtn.addEventListener('click',()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});setMenu(false)});
+
+/* ---- お問い合わせフォーム ----
+   FormSubmit（無料・登録不要）経由で事務局のGmailに届きます。
+   ※最初の1回だけ、Gmailに届く「確認メール」のボタンを押して有効化が必要です。 */
+const Q_TO='amazingjam.1201@gmail.com';
+$('qForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=$('qForm'),box=$('qMsgBox');box.className='cfmsg';
+  const name=$('qName').value.trim(),mail=$('qMail').value.trim(),msg=$('qMsg').value.trim();
+  [['qName',name],['qMail',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)],['qMsg',msg]].forEach(([id,v])=>$(id).classList.toggle('bad',!v));
+  if(!name||!msg){box.textContent='お名前と内容を入力してください';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){box.textContent='メールアドレスを正しく入力してください';$('qMail').focus();return}
+  if(f._honey.value)return;
+  $('qSend').disabled=true;$('qSend').textContent='送信中…';box.textContent='';
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/'+Q_TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({'お名前':name,'メールアドレス':mail,'ご用件':$('qKind').value,'内容':msg,_replyto:mail,_subject:`【HPお問い合わせ】${$('qKind').value}（${name}様）`,_template:'table',_captcha:'false'})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||String(j.success)==='false')throw new Error(j.message||'send');
+    f.reset();box.classList.add('okm');box.textContent='送信しました！ありがとうございます。担当者より折り返しご連絡します。';
+  }catch(err){
+    box.textContent='送信できませんでした。お手数ですが、事務局のメールアドレスへ直接お送りください。';
+  }
+  $('qSend').disabled=false;$('qSend').textContent='送信する';
+});
+['qName','qMail','qMsg'].forEach(id=>$(id).addEventListener('input',()=>$(id).classList.remove('bad')));
 
 $('cpBtn').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText('amazingjam.1201@gmail.com');toast('アドレスをコピーしました')}catch(e){toast('amazingjam.1201@gmail.com')}
