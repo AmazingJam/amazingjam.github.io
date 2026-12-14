@@ -42,7 +42,7 @@ nav .links a{flex:none;text-decoration:none;padding:8px 10px;font-size:15px;font
 nav .links a:hover{background:var(--pinkbg)}
 nav .mem{flex:none;min-height:40px;padding:6px 14px;font-size:14px}
 nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-webkit-scrollbar{display:none}
-@media(max-width:1000px){nav .wrap{flex-wrap:wrap;height:auto;padding-top:8px;gap:4px 12px}nav .logo{width:130px}nav .mem{margin-left:auto}nav .links{order:3;width:calc(100% + 40px);margin:0 -20px;padding:0 14px 6px}nav .links a{font-size:14px;padding:6px 10px}html{scroll-padding-top:110px}}
+@media(max-width:1100px){nav .wrap{flex-wrap:wrap;height:auto;padding-top:8px;gap:4px 12px}nav .logo{width:130px}nav .mem{margin-left:auto}nav .links{order:3;width:calc(100% + 40px);margin:0 -20px;padding:0 14px 6px}nav .links a{font-size:14px;padding:6px 10px}html{scroll-padding-top:110px}}
 </style>
 <nav>
   <div class="wrap">
@@ -50,6 +50,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
     <div class="links" id="navLinks">
       <a href="#news">お知らせ</a><a href="#schedule">練習日程</a><a href="#about">私たちについて</a><a href="#info">活動案内</a><a href="#join">見学・体験</a><a href="#fee">団費</a><a href="#contact">お問い合わせ</a>
     </div>
+    <a class="insta navig" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg></a>
     <button class="btn ghost mem" id="memBtn" type="button">団員メニュー</button>
     <button class="burger" id="menuBtn" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
   </div>
@@ -77,6 +78,14 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="hero" id="top">
+  <div class="heroins" aria-hidden="true">
+    <svg class="h1" viewBox="0 0 100 100"><path d="M8 52c5-1 10 0 15-1M23 45c1 4 0 9 1 13M24 51c13 1 27-1 40 0 9 0 15-9 27-14 1 9 0 19 1 28-12-4-18-13-28-14"/><path d="M38 50c0-4 1-8 0-12M47 50c0-4-1-8 0-12M56 50c1-4 0-8 0-12M35 36h6M44 36h6M53 36h6"/><path d="M30 57c9 10 28 11 36 0"/></svg>
+    <svg class="h2" viewBox="0 0 100 100"><path d="M40 78c0-7 7-11 13-10 6 1 7 8 1 11-7 4-14 3-14-1z"/><path d="M53 70c0-20-1-40 0-60 8 6 20 10 22 22-4-6-12-9-21-10"/></svg>
+    <svg class="h3" viewBox="0 0 100 100"><path d="M34 8c6 1 9 6 9 12 1 14-1 29 0 43 1 19 32 20 31 0-1-4 0-9 0-13 5-3 11-3 16 1"/><path d="M28 6c3-1 6 0 8 2"/><circle cx="43" cy="30" r="3"/><circle cx="44" cy="40" r="3"/><circle cx="43" cy="50" r="3"/><path d="M60 72c3 1 6 0 8-2"/></svg>
+    <svg class="h5" viewBox="0 0 100 100"><path d="M32 31c-10 0-17-5-24-11M32 35c-10 0-17 5-24 11M8 20c-3 9-3 17 0 26"/><path d="M32 33c13 1 26-1 39 0 10 0 10 17 0 17-18 1-37-1-55 0-6 0-6 8 0 8 19 1 39-1 58 0h8"/><path d="M42 33c1 6 0 11 0 17"/></svg>
+    <svg class="h6" viewBox="0 0 100 100"><ellipse cx="50" cy="13" rx="19" ry="5"/><path d="M32 15c6 12 8 22 8 32M68 15c-6 12-8 22-8 32"/><path d="M40 47c-11 4-15 20-7 32 8 11 27 11 35 1 6-10 4-24-8-30"/><path d="M44 54c1 5 0 10 0 15M50 53c0 5 1 11 0 16M56 54c-1 5 0 10 0 15M42 52h4M48 51h4M54 52h4"/><path d="M34 62c-8-1-13-7-14-14"/><path d="M40 66c-2 8 2 14 9 15 7 1 13-4 13-11"/></svg>
+    <svg class="h4" viewBox="0 0 100 100"><path d="M30 70c0-6 6-10 12-9 6 1 7 7 1 10-6 3-13 3-13-1z"/><path d="M68 62c0-6 6-10 12-9 6 1 7 7 1 10-6 3-13 3-13-1z"/><path d="M42 64c1-16 0-32 1-48 13-2 25-6 38-9 0 16 1 31 0 47"/><path d="M43 26c13-3 25-6 38-9"/></svg>
+  </div>
   <svg class="staff" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
     <g fill="none" stroke="#e0706f" stroke-width="1.5" opacity=".6">
       <path d="M0 30 C300 0 600 60 1200 20"/><path d="M0 46 C300 16 600 76 1200 36"/><path d="M0 62 C300 32 600 92 1200 52"/><path d="M0 78 C300 48 600 108 1200 68"/><path d="M0 94 C300 64 600 124 1200 84"/>
@@ -185,6 +194,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .ni h3{font-size:17px;margin:0}.ni p{margin:4px 0 0;font-size:15px;color:var(--mute);white-space:pre-wrap}
 @media(max-width:560px){.ni{grid-template-columns:minmax(0,1fr);gap:2px}}
 #nMore{margin-top:18px}
+@media(max-width:600px){.pcbr{display:none}}
 /* お知らせの写真（保存されにくくする対策つき） */
 .nimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 18px;margin-top:16px;padding:6px 4px 4px}
 /* 写真プリント風（白いフチ＋下が広い） */
@@ -284,7 +294,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
     <h2>見学・体験について</h2>
     <div class="grid">
       <div class="jc"><div class="num">無料</div><p>初回の見学・体験参加は無料です。</p></div>
-      <div class="jc"><div class="num">700<small>円 / 回</small></div><p>2回目以降は練習室利用料・活動維持費として<br>1回700円をお願いしています。<br>（当日現金のみ）</p></div>
+      <div class="jc"><div class="num">700<small>円 / 回</small></div><p>2回目以降は練習室利用料・活動維持費として<br class="pcbr">1回700円をお願いしています。<br>（当日現金のみ）</p></div>
     </div>
   </div>
 </section>
@@ -306,7 +316,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
   <div class="wrap">
     <div>
       <h2>団費について</h2>
-      <div class="feebig">4,000<small>円 / 3ヶ月ごと（事前払い）</small></div>
+      <div class="feebig">4,000<small>円 / 3ヶ月ごと<span style="white-space:nowrap">（事前払い）</span></small></div>
     </div>
   </div>
 </section>
@@ -339,15 +349,23 @@ footer .copy{grid-column:1/-1;font-size:13px;opacity:.6;border-top:1px solid rgb
         <button class="btn pk" type="submit" id="qSend">送信する</button>
       </form>
     </div>
-    <div class="cinfo">
-      <p style="margin:0;font-weight:700">Amazing Jam♪ 事務局</p>
-      <div class="mail"><a href="mailto:amazingjam.1201@gmail.com">amazingjam.1201@gmail.com</a></div>
-      <button class="btn ghost" id="cpBtn" type="button">アドレスをコピー</button>
-      <div class="logo" role="img" aria-label="Amazing Jam♪" style="margin-top:28px"></div>
-    </div>
-    <div class="copy">© Amazing Jam♪</div>
+    <div class="copy"><span class="logo sm" role="img" aria-label="Amazing Jam♪"></span><span>事務局：<a href="mailto:amazingjam.1201@gmail.com">amazingjam.1201@gmail.com</a></span><a class="insta" id="instaLink" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg></a></div>
   </div>
 </footer>
+
+<!-- 背景でゆっくり動く手書き風の楽器（半透明・操作には影響しません） -->
+<div class="bgins" aria-hidden="true">
+  <svg class="b1" viewBox="0 0 100 100"><path d="M8 52c5-1 10 0 15-1M23 45c1 4 0 9 1 13M24 51c13 1 27-1 40 0 9 0 15-9 27-14 1 9 0 19 1 28-12-4-18-13-28-14"/><path d="M38 50c0-4 1-8 0-12M47 50c0-4-1-8 0-12M56 50c1-4 0-8 0-12M35 36h6M44 36h6M53 36h6"/><path d="M30 57c9 10 28 11 36 0"/></svg>
+  <svg class="b2" viewBox="0 0 100 100"><path d="M34 8c6 1 9 6 9 12 1 14-1 29 0 43 1 19 32 20 31 0-1-4 0-9 0-13 5-3 11-3 16 1"/><path d="M28 6c3-1 6 0 8 2"/><circle cx="43" cy="30" r="3"/><circle cx="44" cy="40" r="3"/><circle cx="43" cy="50" r="3"/><path d="M60 72c3 1 6 0 8-2"/></svg>
+  <svg class="b3" viewBox="0 0 100 100"><path d="M12 82C38 62 62 42 88 20M16 87C42 66 66 46 92 25"/><circle cx="40" cy="64" r="2.4"/><circle cx="50" cy="56" r="2.4"/><circle cx="60" cy="47" r="2.4"/><circle cx="70" cy="39" r="2.4"/><path d="M12 82c1 2 2 4 4 5M88 20c1 2 2 4 4 5"/></svg>
+  <svg class="b4" viewBox="0 0 100 100"><ellipse cx="50" cy="44" rx="32" ry="10"/><path d="M18 45c0 13 1 26 1 38 10 8 52 8 62 0 0-12 1-25 1-38"/><path d="M19 58l14 24M33 56l16 26M50 57l15 25M66 56l15 25"/><path d="M30 10c8 9 14 20 18 30M72 8c-6 10-12 20-16 31"/></svg>
+  <svg class="b5" viewBox="0 0 100 100"><path d="M30 70c0-6 6-10 12-9 6 1 7 7 1 10-6 3-13 3-13-1z"/><path d="M68 62c0-6 6-10 12-9 6 1 7 7 1 10-6 3-13 3-13-1z"/><path d="M42 64c1-16 0-32 1-48 13-2 25-6 38-9 0 16 1 31 0 47"/><path d="M43 26c13-3 25-6 38-9"/></svg>
+  <svg class="b6" viewBox="0 0 100 100"><circle cx="46" cy="52" r="22"/><circle cx="46" cy="52" r="11"/><path d="M68 50c6-6 14-12 24-12 1 9 0 18 1 26-9-1-17-5-24-11"/><path d="M30 34c-6-7-12-12-20-14"/><path d="M40 52h12M46 46v12"/></svg>
+  <svg class="b7" viewBox="0 0 100 100"><path d="M46 6h8c0 22 1 44 0 66 6 6 12 12 14 20-12 2-24 2-36 0 2-8 8-14 14-20 0-22-1-44 0-66z"/><circle cx="50" cy="24" r="2.4"/><circle cx="50" cy="34" r="2.4"/><circle cx="50" cy="44" r="2.4"/><circle cx="50" cy="54" r="2.4"/></svg>
+  <svg class="b9" viewBox="0 0 100 100"><path d="M32 31c-10 0-17-5-24-11M32 35c-10 0-17 5-24 11M8 20c-3 9-3 17 0 26"/><path d="M32 33c13 1 26-1 39 0 10 0 10 17 0 17-18 1-37-1-55 0-6 0-6 8 0 8 19 1 39-1 58 0h8"/><path d="M42 33c1 6 0 11 0 17"/></svg>
+  <svg class="b10" viewBox="0 0 100 100"><ellipse cx="50" cy="13" rx="19" ry="5"/><path d="M32 15c6 12 8 22 8 32M68 15c-6 12-8 22-8 32"/><path d="M40 47c-11 4-15 20-7 32 8 11 27 11 35 1 6-10 4-24-8-30"/><path d="M44 54c1 5 0 10 0 15M50 53c0 5 1 11 0 16M56 54c-1 5 0 10 0 15M42 52h4M48 51h4M54 52h4"/><path d="M34 62c-8-1-13-7-14-14"/><path d="M40 66c-2 8 2 14 9 15 7 1 13-4 13-11"/></svg>
+  <svg class="b8" viewBox="0 0 100 100"><path d="M40 78c0-7 7-11 13-10 6 1 7 8 1 11-7 4-14 3-14-1z"/><path d="M53 70c0-20-1-40 0-60 8 6 20 10 22 22-4-6-12-9-21-10"/></svg>
+</div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:50;background:rgba(15,19,48,.55);display:grid;place-items:center;padding:16px}
@@ -427,7 +445,7 @@ nav .links a{border-radius:999px;transition:background .15s,transform .15s}
 nav .links a:hover{background:var(--yel);transform:rotate(-3deg)}
 
 /* ヒーロー：ドット柄＋ころころした飾り */
-.hero{background:radial-gradient(circle,rgba(240,100,106,.22) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(180deg,#ffe9e4,var(--bg));padding:64px 0 76px}
+.hero{background:radial-gradient(circle,rgba(240,100,106,.22) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(180deg,#ffe9e4,var(--bg));padding:40px 0 76px}
 .hero .kana{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:2px 14px;letter-spacing:.15em;transform:rotate(-2deg)}
 .hero .lead{font-size:clamp(22px,3vw,32px);line-height:1.45}
 .hero .sub{color:var(--ink)}
@@ -596,9 +614,58 @@ footer h2{color:var(--ink)}
 footer .mail a{color:#fff;text-shadow:2px 2px 0 var(--ink)}
 footer .logo{background:#fff;filter:drop-shadow(3px 3px 0 var(--ink))}
 footer .copy{opacity:.8;border-top:2px dashed var(--ink)}
-footer .wrap{align-items:start}
-.cinfo{padding-top:70px}
-@media(max-width:820px){.cinfo{padding-top:0}}
+footer .wrap{align-items:start;grid-template-columns:minmax(0,1fr)}
+.cf{max-width:720px}
+footer .copy{font-size:12px;line-height:1.8;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+/* 背景の手書き楽器：各セクションの背景色より前、文字やカードより後ろに表示 */
+.bgins{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hero>.wrap,section>.wrap,footer>.wrap{position:relative;z-index:1}
+.hero{z-index:1}/* ロゴのあたりには楽器を出さず、キャッチコピーから下にだけ出す */
+.heroins{position:absolute;left:0;right:0;top:46%;bottom:0;pointer-events:none;overflow:hidden}
+.heroins svg{position:absolute;width:120px;height:120px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.12;animation:bgf 36s ease-in-out infinite alternate}
+.heroins .h1{left:30%;top:6%;animation-delay:-10s}
+.heroins .h2{left:3%;bottom:14%;width:90px;height:90px;animation-duration:30s;animation-delay:-4s}
+.heroins .h3{left:42%;bottom:4%;width:130px;height:130px;animation-duration:42s;animation-delay:-18s}
+.heroins .h4{right:4%;top:2%;width:100px;height:100px;animation-duration:34s;animation-delay:-26s}
+.heroins .h5{left:16%;bottom:2%;width:140px;height:140px;animation-duration:40s;animation-delay:-14s}
+.heroins .h6{right:30%;bottom:6%;width:120px;height:120px;animation-duration:44s;animation-delay:-30s}
+/* タブレット・スマホ：キャッチコピー〜ボタンの右側の空いた所に楽器を集める */
+@media(max-width:820px){
+  .hero{padding-top:34px}
+  .heroins svg{width:86px;height:86px}
+  .heroins .h1{left:auto;right:3%;top:-6px}
+  .heroins .h2{left:auto;right:36%;top:10px;bottom:auto;width:60px;height:60px}
+  .heroins .h4{display:block;left:auto;right:22%;top:96px;width:66px;height:66px}
+  .heroins .h5{left:auto;right:2%;top:110px;bottom:auto;width:110px;height:110px}
+  .heroins .h3,.heroins .h6{display:none}
+}
+@media(max-width:600px){
+  .heroins .h1{width:64px;height:64px;right:2%;top:-4px}
+  .heroins .h2{right:4%;top:72px;width:46px;height:46px}
+  .heroins .h4{display:none}
+  .heroins .h5{right:2%;top:150px;width:80px;height:80px}
+}
+@media(prefers-reduced-motion:reduce){.heroins svg{animation:none}}
+.bgins svg{position:absolute;width:130px;height:130px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.12;animation:bgf 34s ease-in-out infinite alternate}
+.bgins .b1{left:4%;top:16%;animation-duration:38s}
+.bgins .b2{right:6%;top:24%;width:150px;height:150px;animation-duration:44s;animation-delay:-12s}
+.bgins .b3{left:20%;bottom:8%;width:150px;height:150px;animation-duration:40s;animation-delay:-6s}
+.bgins .b4{right:22%;bottom:14%;animation-duration:46s;animation-delay:-20s}
+.bgins .b5{left:42%;top:8%;width:100px;height:100px;animation-duration:30s;animation-delay:-8s}
+.bgins .b6{left:2%;bottom:30%;width:120px;height:120px;animation-duration:42s;animation-delay:-16s}
+.bgins .b7{right:3%;bottom:40%;width:110px;height:110px;animation-duration:36s;animation-delay:-4s}
+.bgins .b8{left:62%;top:44%;width:90px;height:90px;animation-duration:32s;animation-delay:-24s}
+.bgins .b9{left:30%;top:52%;width:150px;height:150px;animation-duration:42s;animation-delay:-9s}
+.bgins .b10{right:34%;top:12%;width:130px;height:130px;animation-duration:48s;animation-delay:-28s}
+@keyframes bgf{0%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(26px,-34px) rotate(5deg)}100%{transform:translate(-18px,22px) rotate(-3deg)}}
+@media(max-width:600px){.bgins svg{width:84px!important;height:84px!important}.bgins .b5,.bgins .b8{display:none}}
+@media(prefers-reduced-motion:reduce){.bgins svg{animation:none}}
+footer .copy .logo.sm{display:block;width:110px;filter:none}
+nav .navig{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--pink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+@media(max-width:1100px){nav .wrap .navig{margin-left:auto}nav .wrap .mem{margin-left:0}}
+@media(max-width:400px){nav .navig{width:36px;height:36px}nav .logo{width:110px}}
+footer .copy a.insta{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--pink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);text-decoration:none}
+footer .copy a{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
 /* お問い合わせフォーム */
 .cf{display:grid;gap:12px;margin-top:18px;background:#fff;border:var(--bd);border-radius:22px;box-shadow:var(--sh);padding:20px}
 .cf label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--ink)}
@@ -615,7 +682,7 @@ footer .wrap{align-items:start}
 
 /* 三本線メニュー（スマホ・タブレット幅） */
 .burger{display:none}
-@media(max-width:1000px){
+@media(max-width:1100px){
   nav .wrap{flex-wrap:nowrap;height:60px;padding-top:0;gap:10px}
   nav .mem{margin-left:auto}
   .burger{display:grid;place-content:center;gap:5px;flex:none;width:46px;height:46px;border-radius:14px;border:var(--bd);background:var(--yel);box-shadow:var(--shs);padding:0}
@@ -654,6 +721,8 @@ footer .wrap{align-items:start}
 .er{border:2px solid var(--ink)}
 .eday{border:var(--bd)}
 .toast{border:var(--bd);background:var(--yel);color:var(--ink);box-shadow:var(--shs)}
+/* スマホでは画面の上に出して、ボタンや一覧にかぶらないようにする */
+@media(max-width:600px){.toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));max-width:calc(100% - 140px);text-align:center;font-size:14px;padding:8px 16px;z-index:80}}
 .md .cd{border:2px solid var(--ink)}
 
 @media(max-width:600px){
@@ -1300,6 +1369,20 @@ const onScroll=()=>topBtn.classList.toggle('show',scrollY>500);
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 topBtn.addEventListener('click',()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});setMenu(false)});
 
+/* ヘッダーの楽器は「上手さを競うより、」の行から下に出す */
+const setHeroIns=()=>{const h=document.querySelector('.hero'),l=document.querySelector('.hero .lead'),b=document.querySelector('.heroins');
+  if(h&&l&&b)b.style.top=Math.max(0,l.getBoundingClientRect().top-h.getBoundingClientRect().top-10)+'px'};
+setHeroIns();addEventListener('resize',setHeroIns);addEventListener('load',setHeroIns);document.fonts&&document.fonts.ready.then(setHeroIns);
+
+/* ---- Instagram ----
+   アカウントができたら、下の '' の中にURLを入れてください。
+   例：const INSTA_URL='https://www.instagram.com/amazingjam_xxxx/'; */
+const INSTA_URL='';
+document.querySelectorAll('a.insta').forEach(a=>{
+  if(INSTA_URL)a.href=INSTA_URL;
+  else a.addEventListener('click',e=>{e.preventDefault();toast('Instagramは準備中です。お楽しみに！')});
+});
+
 /* ---- お問い合わせフォーム ----
    FormSubmit（無料・登録不要）経由で事務局のGmailに届きます。
    ※最初の1回だけ、Gmailに届く「確認メール」のボタンを押して有効化が必要です。 */
@@ -1323,16 +1406,13 @@ $('qForm').addEventListener('submit',async e=>{
     const m=String(err&&err.message||'');
     box.textContent=/activat/i.test(m)
       ?'（管理者の方へ）フォームの有効化がまだです。事務局のGmailに届いた FormSubmit の確認メールで「Activate Form」を押してください。'
-      :'送信できませんでした。お手数ですが、事務局のメールアドレスへ直接お送りください。'+(m&&m!=='send'?`（詳細：${m.slice(0,120)}）`:'');
+      :'送信できませんでした。お手数ですが、ページ下の事務局メールアドレスへ直接お送りください。'+(m&&m!=='send'?`（詳細：${m.slice(0,120)}）`:'');
     console.warn('お問い合わせ送信エラー:',m);
   }
   $('qSend').disabled=false;$('qSend').textContent='送信する';
 });
 ['qName','qMail','qMsg'].forEach(id=>$(id).addEventListener('input',()=>$(id).classList.remove('bad')));
 
-$('cpBtn').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText('amazingjam.1201@gmail.com');toast('アドレスをコピーしました')}catch(e){toast('amazingjam.1201@gmail.com')}
-});
 }
 </script>
 </body>
