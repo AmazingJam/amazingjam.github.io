@@ -666,6 +666,7 @@ nav .navig{flex:none;display:grid;place-items:center;width:40px;height:40px;bord
 @media(max-width:400px){nav .navig{width:36px;height:36px}nav .logo{width:110px}}
 footer .copy a.insta{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--pink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);text-decoration:none}
 footer .copy a{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+footer .copy span{font-size:15px;font-weight:700}
 /* お問い合わせフォーム */
 .cf{display:grid;gap:12px;margin-top:18px;background:#fff;border:var(--bd);border-radius:22px;box-shadow:var(--sh);padding:20px}
 .cf label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--ink)}
@@ -1414,7 +1415,7 @@ $('qForm').addEventListener('submit',async e=>{
 });
 /* ご用件ごとに、内容欄の書き方（ひな形）を切り替える */
 const Q_TPL={
-  '見学・体験の申し込み':'【見学希望日】（例：○月○日（金）の夜）\n\n【担当楽器】\n\n【楽器の経験】（例：中学・高校で5年、ブランク10年 など）\n\n【楽器の持参】あり／なし\n\n【その他・ご質問】\n',
+  '見学・体験の申し込み':'【見学希望日】（例：○月○日（金））\n\n【見学希望時間】（例：19:00〜20:30）\n\n【担当楽器】\n\n【楽器の経験】（例：中学・高校で5年、ブランク10年 など）\n\n【楽器の持参】あり／なし\n\n【その他・ご質問】\n',
   '入団について':'',
   '演奏のご依頼':'【イベント名】\n\n【日時】\n\n【場所】\n\n【演奏時間の目安】\n\n【その他】\n',
   'その他のご質問':''
