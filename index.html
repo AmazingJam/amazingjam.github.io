@@ -82,7 +82,6 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
       <path d="M0 30 C300 0 600 60 1200 20"/><path d="M0 46 C300 16 600 76 1200 36"/><path d="M0 62 C300 32 600 92 1200 52"/><path d="M0 78 C300 48 600 108 1200 68"/><path d="M0 94 C300 64 600 124 1200 84"/>
     </g>
   </svg>
-  <svg class="squig" style="right:4%;bottom:10%" width="90" height="24" viewBox="0 0 90 24" aria-hidden="true"><path d="M3 12c8-12 16 12 24 0s16 12 24 0 16 12 24 0 8-6 12-4" fill="none" stroke="var(--pink)" stroke-width="5" stroke-linecap="round"/></svg>
   <div class="wrap">
     <div>
       <p class="kana">アメイジング ジャム♪</p>
@@ -1083,62 +1082,100 @@ function fit(c,t,w){t=String(t||'');if(c.measureText(t).width<=w)return t;while(
 function loadLogo(color){return new Promise(res=>{
   const m=getComputedStyle(document.documentElement).getPropertyValue('--logo').match(/url\(["']?(data:[^"')]+)/);
   if(!m)return res(null);const im=new Image();im.onload=()=>{const k=document.createElement('canvas');k.width=im.width;k.height=im.height;const x=k.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,k.width,k.height);res(k)};im.onerror=()=>res(null);im.src=m[1]})}
-const KC={practice:'#1e2656',event:'#e0706f',off:'#9aa0bd',other:'#7f9bd6'};
+/* HPのカレンダーと同じポップなデザインで描く */
+const IC={ink:'#1e2656',mute:'#4f577f',pink:'#f0646a',yel:'#ffd23f',mint:'#4fd1b0',sky:'#6fb2ff',sat:'#2f6fe0',bg:'#fff8ec'};
+const KS={practice:{bg:IC.mint,fg:IC.ink,ic:'♪'},event:{bg:IC.pink,fg:'#fff',ic:'★'},off:{bg:'#ece6db',fg:IC.mute,ic:'☁'},other:{bg:IC.sky,fg:IC.ink,ic:'●'}};
+const EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pill(c,x,y,txt,bg,fg,h,font,bw){c.font=font;const w=c.measureText(txt).width+h*.9;rr(c,x,y,w,h,h/2);c.fillStyle=bg;c.fill();c.lineWidth=bw||2.5;c.strokeStyle=IC.ink;c.stroke();c.fillStyle=fg;c.textBaseline='middle';c.fillText(txt,x+h*.45,y+h/2+1);c.textBaseline='alphabetic';return w}
+function card(c,x,y,w,h,r,sh,fill,bw){rr(c,x+sh,y+sh,w,h,r);c.fillStyle=IC.ink;c.fill();rr(c,x,y,w,h,r);c.fillStyle=fill;c.fill();c.lineWidth=bw;c.strokeStyle=IC.ink;c.stroke()}
 async function makeImage(y,m){
-  const F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif';
-  try{await Promise.all(['900 40px','700 20px','500 16px'].map(w=>document.fonts.load(w+' "Zen Maru Gothic"','練習日程')))}catch(e){}
+  const F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif',POP='"Mochiy Pop One",'+F;
+  try{await Promise.all([...['900 40px','700 20px','500 16px'].map(w=>document.fonts.load(w+' "Zen Maru Gothic"','練習日程')),document.fonts.load('40px "Mochiy Pop One"','0123456789月予定一覧練習日程')])}catch(e){}
   const ev=monthEvents(y,m).slice().sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||''))),by={};
   ev.forEach(s=>(by[s.date]=by[s.date]||[]).push(s));
-  const W=1400,P=50,CW=(W-P*2)/7,CH=190,first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),rows=Math.ceil((first+days)/7);
-  const top=250,gy=top+50,ly=gy+rows*CH+60,LH=58,H=ly+70+Math.max(ev.length,1)*LH+110;
+  const W=1400,P=60,IP=28,first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),rows=Math.ceil((first+days)/7);
+  const CW=(W-P*2-IP*2)/7,CH=184,cy=300,gy=cy+130,cb=gy+rows*CH+26,ly=cb+90,LH=76,FH=120;
+  const H=ly+64+Math.max(ev.length,1)*LH+60+FH;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
-  c.fillStyle='#fffaf7';c.fillRect(0,0,W,H);
-  const g=c.createLinearGradient(0,0,0,top);g.addColorStop(0,'#fde9e7');g.addColorStop(1,'#fffaf7');c.fillStyle=g;c.fillRect(0,0,W,top);
-  const logo=await loadLogo('#e0706f');
-  if(logo){const lh=80,lw=logo.width*lh/logo.height;c.drawImage(logo,P,40,lw,lh)}
-  c.fillStyle='#1e2656';c.font='900 56px '+F;c.textBaseline='alphabetic';c.fillText(`${y}年${m+1}月 練習日程`,P,200);
-  c.font='700 22px '+F;c.fillStyle='#5b6288';c.textAlign='right';c.fillText('通常の練習場所：なみきスクエア 中練習室',W-P,200);c.textAlign='left';
-  c.font='700 22px '+F;c.textAlign='center';
-  WD.forEach((w,i)=>{c.fillStyle=i===0?'#e0706f':i===6?'#3d6fd0':'#5b6288';c.fillText(w,P+CW*i+CW/2,top+32)});c.textAlign='left';
+  /* 背景（クリーム色＋水玉） */
+  c.fillStyle=IC.bg;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(240,100,106,.10)';for(let yy=14;yy<H;yy+=28)for(let xx=14;xx<W;xx+=28){c.beginPath();c.arc(xx,yy,2.2,0,7);c.fill()}
+  /* ヘッダー */
+  const logo=await loadLogo(IC.pink);
+  if(logo){const lh=74,lw=logo.width*lh/logo.height;c.drawImage(logo,P,44,lw,lh)}
+  c.textBaseline='alphabetic';
+  const mo=String(m+1);c.font='120px '+POP;const mw=c.measureText(mo).width;
+  c.fillStyle=IC.ink;c.fillText(mo,P+6,250+6);c.fillStyle=IC.pink;c.fillText(mo,P,250);
+  c.font='52px '+POP;c.fillStyle=IC.ink;c.fillText('月',P+mw+8,250);
+  const ax=P+mw+70;c.font='700 24px '+F;c.fillStyle=IC.mute;c.fillText(String(y),ax,206);c.fillText(EN[m],ax,240);
+  pill(c,ax+170,186,'♪ 練習日程',IC.yel,IC.ink,58,'34px '+POP,3.5);
+  c.font='700 22px '+F;const pt='📍 通常の練習場所：なみきスクエア 中練習室',ptw=c.measureText(pt).width+40;
+  pill(c,W-P-ptw,70,pt,'#fff',IC.ink,46,'700 22px '+F,3);
+  /* カレンダー本体 */
+  const bx=P,bw=W-P*2,bh=cb-cy;
+  rr(c,bx+10,cy+10,bw,bh,40);c.fillStyle=IC.ink;c.fill();
+  c.save();rr(c,bx,cy,bw,bh,40);c.clip();
+  c.fillStyle='#fff';c.fillRect(bx,cy,bw,bh);
+  c.fillStyle='rgba(255,210,63,.35)';for(let yy=cy+12;yy<cb;yy+=24)for(let xx=bx+12;xx<bx+bw;xx+=24){c.beginPath();c.arc(xx,yy,2.2,0,7);c.fill()}
+  c.fillStyle=IC.pink;c.fillRect(bx,cy,bw,36);c.fillStyle=IC.ink;c.fillRect(bx,cy+36,bw,4);
+  c.restore();
+  rr(c,bx,cy,bw,bh,40);c.lineWidth=5;c.strokeStyle=IC.ink;c.stroke();
+  /* リング */
+  const rl=bx+bw*.08,rw=bw*.84;for(let i=0;i<9;i++){const rx=rl+rw/9*(i+.5);c.beginPath();c.ellipse(rx,cy+4,9,20,0,0,7);c.lineWidth=5;c.strokeStyle=IC.ink;c.stroke()}
+  /* 曜日 */
+  const gx=bx+IP;
+  WD.forEach((w,i)=>{const x=gx+CW*i+5;rr(c,x,cy+64,CW-10,44,22);c.fillStyle=i===0?'#ffd6d3':i===6?'#d3e7ff':'#fff1bd';c.fill();c.lineWidth=3;c.strokeStyle=IC.ink;c.stroke();
+    c.font='24px '+POP;c.fillStyle=IC.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(w,x+(CW-10)/2,cy+87);c.textAlign='left';c.textBaseline='alphabetic'});
+  /* 日付マス */
   for(let d=1;d<=days;d++){
-    const idx=first+d-1,col=idx%7,row=Math.floor(idx/7),x=P+col*CW+3,yy=gy+row*CH+3,w=CW-6,h=CH-6;
-    const ds=y+'-'+pad(m+1)+'-'+pad(d),list=by[ds]||[];
-    rr(c,x,yy,w,h,14);c.fillStyle=list.length?'#ffffff':'#fbf3f1';c.fill();c.strokeStyle=list.some(s=>s.kind==='event')?'#e0706f':'#ecdcd8';c.lineWidth=2;c.stroke();
-    c.font='700 24px '+F;c.fillStyle=col===0?'#e0706f':col===6?'#3d6fd0':'#1e2656';c.fillText(d,x+12,yy+32);
-    let ty=yy+50;
-    const one=list.length===1;
+    const idx=first+d-1,col=idx%7,row=Math.floor(idx/7),x=gx+col*CW+5,yy=gy+row*CH+5,w=CW-10,h=CH-10;
+    const ds=y+'-'+pad(m+1)+'-'+pad(d),list=by[ds]||[],evd=list.some(s=>s.kind==='event');
+    rr(c,x,yy,w,h,22);c.fillStyle=col===0?'#fff1ef':col===6?'#eef5ff':'#fffaf0';c.fill();
+    c.lineWidth=3;c.strokeStyle=evd?IC.pink:'#f0e3c8';c.stroke();
+    c.font='28px '+POP;c.fillStyle=col===0?IC.pink:col===6?IC.sat:IC.ink;c.fillText(d,x+14,yy+38);
+    let ty=yy+52;const one=list.length===1;
     list.slice(0,3).forEach(s=>{
-      c.font='700 15px '+F;const lab=KIND[s.kind]||'予定',pw=c.measureText(lab).width+16;
-      rr(c,x+10,ty,pw,24,12);c.fillStyle=KC[s.kind]||'#1e2656';c.fill();c.fillStyle='#fff';c.fillText(lab,x+18,ty+18);
-      c.fillStyle='#1e2656';c.font='700 19px '+F;
+      const k=KS[s.kind]||KS.other;
       if(one){
-        c.fillText(fit(c,fmtTime(s)||'',w-20),x+10,ty+52);
-        c.font='500 16px '+F;c.fillStyle='#5b6288';
-        let yy2=ty+78;[s.place,s.room,s.note].filter(Boolean).forEach(t=>{if(yy2<yy+h-8){c.fillText(fit(c,t,w-20),x+10,yy2);yy2+=23}});
-      }else{c.font='700 16px '+F;c.fillText(fit(c,fmtTime(s)||'',w-pw-26),x+pw+16,ty+18);ty+=34}
+        pill(c,x+10,ty,k.ic+' '+(s.kind==='event'?(s.note?fitTo(c,s.note,w-60,'700 17px '+F):'本番'):KIND[s.kind]||'予定'),k.bg,k.fg,32,'700 17px '+F);
+        c.fillStyle=IC.ink;c.font='700 22px '+F;c.fillText(fit(c,fmtTime(s)||'',w-20),x+12,ty+62);
+        c.font='500 16px '+F;c.fillStyle=IC.mute;
+        let y2=ty+88;[s.place,s.room].filter(Boolean).forEach(t=>{if(y2<yy+h-6){c.fillText(fit(c,t,w-22),x+12,y2);y2+=22}});
+      }else{
+        const t=fmtTime(s)||(s.kind==='event'?(s.note||'本番'):KIND[s.kind]||'予定');
+        pill(c,x+10,ty,k.ic+' '+fitTo(c,t,w-56,'700 16px '+F),k.bg,k.fg,30,'700 16px '+F);ty+=38;
+      }
     });
-    if(list.length>3){c.font='500 14px '+F;c.fillStyle='#5b6288';c.fillText('ほか'+(list.length-3)+'件',x+10,yy+h-10)}
+    if(list.length>3){c.font='700 14px '+F;c.fillStyle=IC.mute;c.fillText('ほか'+(list.length-3)+'件',x+12,yy+h-10)}
   }
-  c.fillStyle='#1e2656';c.font='900 30px '+F;c.fillText('予定一覧',P,ly+30);
-  let yy=ly+60;
-  if(!ev.length){c.font='500 20px '+F;c.fillStyle='#5b6288';c.fillText('この月の予定はまだありません。',P,yy+36)}
-  ev.forEach((s,i)=>{
-    const d=parse(s.date);
-    if(i%2===0){rr(c,P,yy,W-P*2,LH-6,10);c.fillStyle='#fdf0ee';c.fill()}
-    c.font='700 21px '+F;c.fillStyle=d.getDay()===0?'#e0706f':d.getDay()===6?'#3d6fd0':'#1e2656';
-    c.fillText(`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`,P+16,yy+36);
-    c.font='700 16px '+F;const lab=KIND[s.kind]||'予定',pw=c.measureText(lab).width+18;
-    rr(c,P+170,yy+13,pw,28,14);c.fillStyle=KC[s.kind]||'#1e2656';c.fill();c.fillStyle='#fff';c.fillText(lab,P+179,yy+33);
-    c.fillStyle='#1e2656';c.font='700 21px '+F;c.fillText(fmtTime(s)||'時間未定',P+330,yy+36);
-    c.font='500 19px '+F;c.fillStyle='#1e2656';
-    c.fillText(fit(c,[s.place,s.room].filter(Boolean).join(' '),330),P+520,yy+36);
-    c.fillStyle='#5b6288';c.fillText(fit(c,s.note||'',W-P*2-880),P+870,yy+36);
+  /* 予定一覧 */
+  c.beginPath();c.arc(P+24,ly+4,24,0,7);c.fillStyle=IC.yel;c.fill();c.lineWidth=3;c.strokeStyle=IC.ink;c.stroke();
+  c.font='26px '+POP;c.fillStyle=IC.ink;c.textAlign='center';c.textBaseline='middle';c.fillText('♪',P+24,ly+6);c.textAlign='left';
+  c.font='38px '+POP;const hw=c.measureText('予定一覧').width;
+  c.fillStyle='rgba(255,210,63,.6)';c.fillRect(P+60,ly+6,hw+10,18);
+  c.fillStyle=IC.ink;c.textBaseline='middle';c.fillText('予定一覧',P+64,ly+4);c.textBaseline='alphabetic';
+  let yy=ly+50;
+  if(!ev.length){c.font='500 22px '+F;c.fillStyle=IC.mute;c.fillText('この月の予定はまだありません。',P,yy+40)}
+  ev.forEach(s=>{
+    const d=parse(s.date),k=KS[s.kind]||KS.other,rh=LH-16;
+    card(c,P,yy,W-P*2,rh,20,5,'#fff',3);
+    const dw=pill(c,P+16,yy+(rh-38)/2,`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`,d.getDay()===0?'#ffd6d3':d.getDay()===6?'#d3e7ff':'#fff1bd',IC.ink,38,'700 21px '+F);
+    pill(c,P+200,yy+(rh-34)/2,k.ic+' '+(KIND[s.kind]||'予定'),k.bg,k.fg,34,'700 17px '+F);
+    c.textBaseline='middle';
+    c.fillStyle=IC.ink;c.font='700 23px '+F;c.fillText(fmtTime(s)||'時間未定',P+360,yy+rh/2+1);
+    c.font='500 20px '+F;c.fillText(fit(c,[s.place,s.room].filter(Boolean).join(' '),320),P+560,yy+rh/2+1);
+    c.fillStyle=IC.mute;c.fillText(fit(c,s.note||'',W-P*2-920),P+900,yy+rh/2+1);
+    c.textBaseline='alphabetic';
     yy+=LH;
   });
-  c.fillStyle='#1e2656';c.fillRect(0,H-70,W,70);
-  c.font='700 22px '+F;c.fillStyle='#f6b3ae';c.fillText('Amazing Jam♪',P,H-27);
+  /* フッター（ピンク・波型） */
+  const fy=H-FH;c.fillStyle=IC.pink;c.fillRect(0,fy,W,FH);
+  for(let x=0;x<W+28;x+=28){c.beginPath();c.arc(x+14,fy+2,14,Math.PI,0);c.fill()}
+  if(logo){const lh=52,lw=logo.width*lh/logo.height,wl=await loadLogo('#ffffff');c.drawImage(wl||logo,P,fy+(FH-lh)/2+6,lw,lh)}
+  c.font='700 20px '+F;c.fillStyle='#fff';c.textAlign='right';c.textBaseline='middle';c.fillText('福岡市東区千早で活動する吹奏楽団',W-P,fy+FH/2+6);c.textAlign='left';c.textBaseline='alphabetic';
   return cv;
 }
+function fitTo(c,t,w,font){const f=c.font;c.font=font;const r=fit(c,t,w);c.font=f;return r}
 let imgBlob=null,imgName='';
 $('imgBtn').addEventListener('click',async()=>{
   const {y,m}=eView;$('imgBtn').disabled=true;$('imgBtn').textContent='画像を作成中…';
