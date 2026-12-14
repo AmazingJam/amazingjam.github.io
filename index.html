@@ -148,9 +148,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
   <div class="wrap">
     <h2>お知らせ</h2>
     <div class="news" id="nList"><p class="empty">現在お知らせはありません。</p></div>
-    <button class="btn ghost" type="button" id="nMore" hidden>過去のお知らせを見る</button>
-    <div class="phov" id="phOv" hidden role="dialog" aria-label="写真"><div class="phbig" id="phBig"></div><button type="button" class="phx" aria-label="閉じる">×</button></div>
-  </div>
+    <button class="btn ghost" type="button" id="nMore" hidden>過去のお知らせを見る</button>  </div>
 </section>
 
 <section id="schedule">
@@ -188,14 +186,15 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 @media(max-width:560px){.ni{grid-template-columns:minmax(0,1fr);gap:2px}}
 #nMore{margin-top:18px}
 /* お知らせの写真（保存されにくくする対策つき） */
-.nimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
-.nimg{position:relative;aspect-ratio:4/3;border:2px solid var(--ink);border-radius:14px;background:#eee center/cover no-repeat;cursor:zoom-in;overflow:hidden}
-.nimg::after,.phbig::after{content:"";position:absolute;inset:0}
-.nimg,.phov,.phbig{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
-.phov{position:fixed;inset:0;z-index:200;background:rgba(30,38,86,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out}
-.phov[hidden]{display:none}
-.phbig{position:relative;width:min(1000px,100%);height:min(80vh,100%);background:center/contain no-repeat}
-.phx{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font-size:22px;font-weight:900;color:var(--ink)}
+.nimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 18px;margin-top:16px;padding:6px 4px 4px}
+/* 写真プリント風（白いフチ＋下が広い） */
+.nimg{position:relative;background:#fff;padding:9px 9px 30px;border:1px solid #e6dfd2;box-shadow:2px 4px 10px rgba(30,38,86,.22);transform:rotate(-1.6deg)}
+.nimg:nth-child(even){transform:rotate(1.4deg)}
+.nimg .ph{aspect-ratio:4/3;background:#eee center/cover no-repeat}
+.nimg::before{content:"";position:absolute;z-index:1;top:-9px;left:50%;width:62px;height:18px;margin-left:-31px;background:rgba(255,210,63,.75);transform:rotate(-3deg)}
+.nimg:nth-child(even)::before{background:rgba(79,209,176,.7);transform:rotate(4deg)}
+.nimg::after{content:"";position:absolute;inset:0;z-index:2}
+.nimg,.nimgs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 .nph{display:grid;gap:8px}.nphl{font-size:13px;font-weight:700}
 .nph .btn{justify-self:start}
 .nphs{display:flex;flex-wrap:wrap;gap:8px}.nphs:empty{display:none}
@@ -867,13 +866,9 @@ function renderNews(){
 const okPh=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 function phHtml(list){
   const ps=(Array.isArray(list)?list:[]).filter(okPh).slice(0,3);
-  return ps.length?`<div class="nimgs">${ps.map(p=>`<div class="nimg" role="img" aria-label="お知らせの写真" style="background-image:url(${p})" data-ph></div>`).join('')}</div>`:'';
+  return ps.length?`<div class="nimgs">${ps.map(p=>`<div class="nimg" role="img" aria-label="お知らせの写真"><div class="ph" style="background-image:url(${p})"></div></div>`).join('')}</div>`:'';
 }
-function phClose(){$('phOv').hidden=true;$('phBig').style.backgroundImage=''}
-$('nList').addEventListener('click',e=>{const t=e.target.closest('[data-ph]');if(!t)return;$('phBig').style.backgroundImage=t.style.backgroundImage;$('phOv').hidden=false});
-$('phOv').addEventListener('click',phClose);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('phOv').hidden)phClose()});
-['contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.nimg,.phov,.nimgs'))e.preventDefault()}));
+['contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.nimgs'))e.preventDefault()}));
 
 $('nMore').addEventListener('click',()=>{nAll=!nAll;renderNews();if(!nAll)$('news').scrollIntoView({block:'start'})});
 
