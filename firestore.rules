@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Amazing Jam♪ ホームページ用の Firestore ルール
+// - 日程・お知らせ：だれでも見られる／暗証番号を通った端末だけが書き換えられる
+// - 暗証番号（secret/pin）：だれも読めない。照合はこのルールの中だけで行う
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function pinDoc() {
+      return /databases/$(database)/documents/secret/pin;
+    }
+    function memberDoc() {
+      return /databases/$(database)/documents/members/$(request.auth.uid);
+    }
+    // 今の暗証番号でロック解除した端末か
+    function isMember() {
+      return request.auth != null
+        && exists(memberDoc())
+        && get(memberDoc()).data.pin == get(pinDoc()).data.pin;
+    }
+    function validPin(p) {
+      return p is string && p.matches('^[A-Za-z0-9]{4,12}$');
+    }
+    function validDate(d) {
+      return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    match /schedule/{id} {
+      allow read: if true;
+      allow delete: if isMember();
+      allow create, update: if isMember()
+        && request.resource.data.keys().hasOnly(['date', 'kind', 'start', 'end', 'place', 'room', 'note', 'updated'])
+        && validDate(request.resource.data.date)
+        && request.resource.data.kind in ['practice', 'event', 'off', 'other'];
+    }
+
+    match /news/{id} {
+      allow read: if true;
+      allow delete: if isMember();
+      allow create, update: if isMember()
+        && request.resource.data.keys().hasOnly(['date', 'title', 'body', 'updated'])
+        && validDate(request.resource.data.date)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 600;
+    }
+
+    // パート人数（だれでも見られる／団員だけが変更できる）
+    match /config/parts {
+      allow read: if true;
+      allow write: if isMember()
+        && request.resource.data.keys().hasOnly(['list', 'updated'])
+        && request.resource.data.list is list
+        && request.resource.data.list.size() <= 30;
+    }
+
+    // 暗証番号が設定済みかどうかの目印（だれでも読める。番号そのものは入っていない）
+    match /config/site {
+      allow read: if true;
+      allow create: if !exists(/databases/$(database)/documents/config/site)
+        && existsAfter(pinDoc());
+      allow update: if isMember();
+    }
+
+    // 暗証番号本体。最初の1回だけ設定でき、その後は団員だけが変更できる
+    match /secret/pin {
+      allow read: if false;
+      allow create: if request.auth != null
+        && !exists(pinDoc())
+        && request.resource.data.keys().hasOnly(['pin'])
+        && validPin(request.resource.data.pin);
+      allow update: if isMember()
+        && request.resource.data.keys().hasOnly(['pin'])
+        && validPin(request.resource.data.pin);
+    }
+
+    // ロック解除した端末の記録。正しい暗証番号を書けたときだけ作れる
+    match /members/{uid} {
+      allow read: if false;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['pin', 'at'])
+        && request.resource.data.pin == get(pinDoc()).data.pin;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
