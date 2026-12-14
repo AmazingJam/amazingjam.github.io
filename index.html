@@ -1317,10 +1317,14 @@ $('qForm').addEventListener('submit',async e=>{
     const r=await fetch('https://formsubmit.co/ajax/'+Q_TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({'お名前':name,'メールアドレス':mail,'ご用件':$('qKind').value,'内容':msg,_replyto:mail,_subject:`【HPお問い合わせ】${$('qKind').value}（${name}様）`,_template:'table',_captcha:'false'})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||String(j.success)==='false')throw new Error(j.message||'send');
+    if(!r.ok||String(j.success)==='false')throw new Error(j.message||('HTTP '+r.status));
     f.reset();box.classList.add('okm');box.textContent='送信しました！ありがとうございます。担当者より折り返しご連絡します。';
   }catch(err){
-    box.textContent='送信できませんでした。お手数ですが、事務局のメールアドレスへ直接お送りください。';
+    const m=String(err&&err.message||'');
+    box.textContent=/activat/i.test(m)
+      ?'（管理者の方へ）フォームの有効化がまだです。事務局のGmailに届いた FormSubmit の確認メールで「Activate Form」を押してください。'
+      :'送信できませんでした。お手数ですが、事務局のメールアドレスへ直接お送りください。'+(m&&m!=='send'?`（詳細：${m.slice(0,120)}）`:'');
+    console.warn('お問い合わせ送信エラー:',m);
   }
   $('qSend').disabled=false;$('qSend').textContent='送信する';
 });
