@@ -678,6 +678,7 @@ footer .copy a{color:inherit;text-decoration:underline;text-underline-offset:2px
 .cfmsg{margin:0;min-height:1.4em;font-size:14px;font-weight:700;color:var(--pink)}
 .cfmsg.okm{color:#178a6d}
 #qSend{justify-self:start;min-width:180px}
+#qMsg{min-height:230px;line-height:1.6}
 #cpBtn{background:#fff;border-color:var(--ink);color:var(--ink)}
 
 /* 三本線メニュー（スマホ・タブレット幅） */
@@ -1390,9 +1391,9 @@ const Q_TO='amazingjam.1201@gmail.com';
 $('qForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=$('qForm'),box=$('qMsgBox');box.className='cfmsg';
-  const name=$('qName').value.trim(),mail=$('qMail').value.trim(),msg=$('qMsg').value.trim();
+  const name=$('qName').value.trim(),mail=$('qMail').value.trim(),msg=qIsTpl($('qMsg').value)?'':$('qMsg').value.trim();
   [['qName',name],['qMail',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)],['qMsg',msg]].forEach(([id,v])=>$(id).classList.toggle('bad',!v));
-  if(!name||!msg){box.textContent='お名前と内容を入力してください';return}
+  if(!name||!msg){box.textContent=!name&&!msg?'お名前と内容を入力してください':!name?'お名前を入力してください':'内容を書き込んでください';return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){box.textContent='メールアドレスを正しく入力してください';$('qMail').focus();return}
   if(f._honey.value)return;
   $('qSend').disabled=true;$('qSend').textContent='送信中…';box.textContent='';
@@ -1411,6 +1412,27 @@ $('qForm').addEventListener('submit',async e=>{
   }
   $('qSend').disabled=false;$('qSend').textContent='送信する';
 });
+/* ご用件ごとに、内容欄の書き方（ひな形）を切り替える */
+const Q_TPL={
+  '見学・体験の申し込み':'【見学希望日】（例：○月○日（金）の夜）\n\n【担当楽器】\n\n【楽器の経験】（例：中学・高校で5年、ブランク10年 など）\n\n【楽器の持参】あり／なし\n\n【その他・ご質問】\n',
+  '入団について':'',
+  '演奏のご依頼':'【イベント名】\n\n【日時】\n\n【場所】\n\n【演奏時間の目安】\n\n【その他】\n',
+  'その他のご質問':''
+};
+const Q_PH={
+  '見学・体験の申し込み':'見学希望の日にち・担当楽器・経験の有無などをお書きください',
+  '入団について':'ご質問の内容をお書きください',
+  '演奏のご依頼':'イベント名・日時・場所などをお書きください',
+  'その他のご質問':'ご質問の内容をお書きください'
+};
+const qIsTpl=v=>Object.values(Q_TPL).some(t=>t&&v.trim()===t.trim());
+function qApplyKind(){
+  const k=$('qKind').value,m=$('qMsg');
+  m.placeholder=Q_PH[k]||'';
+  if(!m.value.trim()||qIsTpl(m.value))m.value=Q_TPL[k]||'';
+}
+$('qKind').addEventListener('change',qApplyKind);qApplyKind();
+$('qForm').addEventListener('reset',()=>setTimeout(qApplyKind));
 ['qName','qMail','qMsg'].forEach(id=>$(id).addEventListener('input',()=>$(id).classList.remove('bad')));
 
 }
