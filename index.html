@@ -234,6 +234,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
       <div class="val"><i>♫</i><div><b>指揮者を兼任できる方</b><span>大歓迎です！</span></div></div>
       <div class="val"><i>♩</i><div><b>長く楽しく活動したい方</b><span>合宿やレクリエーションで親睦も深めています。</span></div></div>
     </div>
+    <p class="agebub">現在、<b>10代から60代</b>の方が在籍中！<svg viewBox="0 0 26 18" aria-hidden="true"><path d="M0 -2V0L7 17L24 0V-2Z" stroke="none"/><path d="M0 0L7 17L24 0" fill="none"/></svg></p>
     <div class="parts" id="parts" hidden>
       <h3 class="ph">現在のパート人数<span class="ptot" id="ptTotal"></span></h3>
       <div class="pgrid" id="pGrid"></div>
@@ -614,6 +615,11 @@ footer .copy{opacity:.8;border-top:2px dashed var(--ink)}
 footer .wrap{align-items:start;grid-template-columns:minmax(0,1fr)}
 .cf{max-width:720px}
 footer .copy{font-size:12px;line-height:1.8;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+/* 在籍年代の吹き出し */
+#about .agebub{grid-column:1/-1;position:relative;width:fit-content;max-width:100%;margin:0 0 -12px 14px;padding:11px 26px;background:#fff;border:var(--bd);border-radius:999px;font-family:var(--pop);font-size:18px;font-weight:400;line-height:1.5;color:var(--ink);filter:drop-shadow(4px 4px 0 var(--ink))}
+.agebub b{font-weight:400;font-size:1.25em;color:var(--pink);margin:0 .15em;padding:0 .1em;background:linear-gradient(transparent 64%,var(--yel) 64%,var(--yel) 92%,transparent 92%)}
+.agebub svg{position:absolute;left:38px;top:calc(100% - 1px);width:26px;height:18px;overflow:visible;fill:#fff;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+@media(max-width:600px){#about .agebub{font-size:14px;padding:9px 16px;margin-left:4px}}
 /* 背景の手書き楽器：各セクションの背景色より前、文字やカードより後ろに表示 */
 .bgins{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .hero>.wrap,section>.wrap,footer>.wrap{position:relative;z-index:1}
