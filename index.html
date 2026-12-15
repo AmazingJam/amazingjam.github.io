@@ -215,7 +215,17 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 /* 写真の加工画面 */
 #phOv{grid-template-columns:minmax(0,1fr)}
 .pcvw{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#e9e4da;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
-.pcvw canvas{display:block;max-width:100%;max-height:44vh;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pcvw canvas{display:block;max-width:100%;max-height:44vh;transform-origin:50% 50%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pview{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.pvl{display:grid;gap:10px;justify-items:start}
+.pzm{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.pzm output{min-width:3.4em;text-align:center}
+.pud{display:flex;flex-wrap:wrap;gap:8px}
+.pview button{touch-action:manipulation;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;padding:0}
+.pview button:disabled{opacity:.35}
+.pzm button{width:46px;height:46px;border-radius:50%;background:var(--yel);font-size:22px;line-height:1}
+.pud button{min-height:40px;padding:4px 14px;border-radius:999px;font-size:14px}
+.pad{flex:none;display:grid;grid-template:repeat(3,42px)/repeat(3,42px);gap:3px}
+.pad button{border-radius:12px;font-size:16px;line-height:1}.pad .all{font-size:12px;background:var(--yel)}
 .ptl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;font-weight:700}
 .ptl>button:not(.btn){min-height:42px;padding:4px 14px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;font-size:14px}
 .ptl>button[aria-pressed=true]{background:var(--yel)!important;box-shadow:2px 2px 0 var(--ink)}
@@ -877,6 +887,19 @@ footer .copy span{font-size:15px;font-weight:700}
     <button class="x" type="button" data-close aria-label="加工をやめて閉じる">×</button>
     <h3 id="phH">写真の加工</h3>
     <div class="pcvw"><canvas id="phCv" aria-label="加工する写真"></canvas></div>
+    <div class="pview">
+      <div class="pvl">
+        <div class="pzm"><button type="button" data-pz="-1" aria-label="縮小">－</button><output id="phZ">100%</output><button type="button" data-pz="1" aria-label="拡大">＋</button></div>
+        <div class="pud"><button type="button" id="phUndo">↩ 1つ戻す</button><button type="button" id="phClear">最初に戻す</button></div>
+      </div>
+      <div class="pad" role="group" aria-label="写真の見える位置を動かす">
+        <button type="button" data-pm="0,-1" style="grid-area:1/2" aria-label="上へ">▲</button>
+        <button type="button" data-pm="-1,0" style="grid-area:2/1" aria-label="左へ">◀</button>
+        <button type="button" data-pm="0,0" style="grid-area:2/2" class="all">全体</button>
+        <button type="button" data-pm="1,0" style="grid-area:2/3" aria-label="右へ">▶</button>
+        <button type="button" data-pm="0,1" style="grid-area:3/2" aria-label="下へ">▼</button>
+      </div>
+    </div>
     <div class="ptl">
       <button type="button" data-pt="m" aria-pressed="true">▦ モザイク</button>
       <button type="button" data-pt="d" aria-pressed="false">★ スタンプ</button>
@@ -894,8 +917,6 @@ footer .copy span{font-size:15px;font-weight:700}
     </div>
     <div class="ptl">
       <label>大きさ<input type="range" id="phSize" min="2" max="20" step="0.5" value="6"></label>
-      <button type="button" id="phUndo">↩ 1つ戻す</button>
-      <button type="button" id="phClear">最初に戻す</button>
     </div>
     <p class="ehint" id="phHint" style="margin-bottom:0"></p>
     <div class="ptl">
@@ -1207,7 +1228,7 @@ $('nEdit').addEventListener('click',e=>{
 function resetN(){nEditing=null;$('nForm').reset();$('nDate').value=today();nPh=[];renderNPh();$('nSave').textContent='追加する';$('nCancel').hidden=true}
 $('nCancel').addEventListener('click',resetN);
 document.querySelector('.ntq').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(!b)return;$('nTitle').value=b.dataset.nt;$('nTitle').focus()});
-/* 写真：選んだ画像を縮小してJPEGにする（1枚 約250KB以内） */
+/* 写真：選んだ画像を縮小してJPEGにする（1枚 約150KB以内） */
 function renderNPh(){
   $('nPhotos').innerHTML=nPh.map((p,i)=>`<div style="background-image:url(${p})"><button type="button" data-phd="${i}" aria-label="この写真を外す">×</button><button type="button" class="phe" data-phe="${i}">✏️ 加工</button></div>`).join('');
   $('nPhAdd').hidden=nPh.length>=3;
@@ -1215,20 +1236,23 @@ function renderNPh(){
 $('nPhotos').addEventListener('click',e=>{const ed=e.target.closest('[data-phe]');if(ed){openPh(+ed.dataset.phe);return}const b=e.target.closest('[data-phd]');if(!b)return;nPh.splice(+b.dataset.phd,1);renderNPh()});
 $('nPhAdd').addEventListener('click',()=>$('nPhIn').click());
 function toJpg(src,w,h){
-  let max=1200,q=.8;
-  for(let i=0;i<8;i++){
-    const s=Math.min(1,max/Math.max(w,h)),k=document.createElement('canvas');
-    k.width=Math.round(w*s);k.height=Math.round(h*s);
-    const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height);x.drawImage(src,0,0,k.width,k.height);
-    const out=k.toDataURL('image/jpeg',q);if(out.length<=250000)return out;
-    if(q>.55)q-=.1;else max=Math.round(max*.8);
+  /* 大きな写真を読むのは最初の1回だけ。あとは縮小済みの画像から作る（iPhoneの写真対策） */
+  const LIM=150000,size=(im,a,b,max)=>{
+    const s=Math.min(1,max/Math.max(a,b)),k=document.createElement('canvas');
+    k.width=Math.round(a*s);k.height=Math.round(b*s);
+    const x=k.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height);x.drawImage(im,0,0,k.width,k.height);return k;
+  };
+  let k=size(src,w,h,1000),q=.78;
+  for(let i=0;i<9;i++){
+    const out=k.toDataURL('image/jpeg',q);if(out.length<=LIM)return out;
+    if(q>.5)q-=.1;else k=size(k,k.width,k.height,Math.round(Math.max(k.width,k.height)*.8));
   }
   return '';
 }
 /* 写真の加工：モザイクとスタンプ。決定すると写真そのものに焼き込む（元の写真は残らない） */
 const PC=['#f0646a','#ffd23f','#4fd1b0','#1e2656','#ffffff'];
 const ST=[['maru','丸'],['smile','にこちゃん'],['star','星'],['heart','ハート'],['flower','花'],['note','音符']];
-let pIdx=-1,pImg=null,pOps=[],pCur=null,pTool='m',pColor=PC[0],pStamp='smile',pKind='sq',pOff=[0,0],pMos={};
+let pIdx=-1,pImg=null,pOps=[],pCur=null,pTool='m',pColor=PC[0],pStamp='smile',pKind='sq',pOff=[0,0],pRaf=0,pMos={},pV={z:1,x:0,y:0},pTch=new Map(),pPin=null,pNew=false;
 /* スタンプを1つ描く（中心 a,b・大きさ r・色 c） */
 function stamp(x,k,a,b,r,c){
   const ink='#1e2656',fg=c===ink?'#fff':ink;
@@ -1259,7 +1283,7 @@ function phUI(){
   document.querySelectorAll('[data-ps]').forEach(b=>{const k=document.createElement('canvas');k.width=k.height=72;stamp(k.getContext('2d'),b.dataset.ps,36,36,29,pColor);b.style.backgroundImage=`url(${k.toDataURL()})`});
   $('phMoz').hidden=pTool!=='m';$('phStp').hidden=pTool!=='d';$('phPowV').textContent=$('phPow').value+'%';
   $('phUndo').disabled=$('phClear').disabled=!pOps.length;
-  $('phHint').textContent=pTool==='m'?'かくしたいところを、指やマウスでなぞってください。強さは、次になぞるところから変わります。':'押したところにスタンプがつきます。つけたスタンプは、押したまま動かせます。';
+  $('phHint').textContent=pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
 }
 /* 写真全体にモザイクをかけた画像を作り、なぞった所にだけ塗る（k：種類 b：粗さ） */
 function mosaic(k,b){
@@ -1285,23 +1309,56 @@ function phDraw(){
   });
   pOps.filter(o=>o.t==='d').forEach(o=>stamp(x,o.k,o.p[0],o.p[1],o.r,o.c));
 }
+/* 拡大・移動（見え方だけを変える。写真そのものは変わらない） */
+function phView(z,x,y){
+  const c=$('phCv'),w=c.parentNode;z=Math.min(6,Math.max(1,z));
+  const mx=Math.max(0,(c.offsetWidth*z-w.clientWidth)/2),my=Math.max(0,(c.offsetHeight*z-w.clientHeight)/2);
+  x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y));pV={z,x,y};
+  c.style.transform=z===1?'':`translate(${x}px,${y}px) scale(${z})`;
+  $('phZ').textContent=Math.round(z*100)+'%';
+  document.querySelector('[data-pz="-1"]').disabled=z<=1;document.querySelector('[data-pz="1"]').disabled=z>=6;
+  document.querySelectorAll('[data-pm]').forEach(b=>{const [h,v]=b.dataset.pm.split(',').map(Number);
+    b.disabled=h||v?(h?h*x<=-mx+.5:v*y<=-my+.5):z===1});
+}
+document.querySelector('.pview').addEventListener('click',e=>{
+  const z=e.target.closest('[data-pz]'),m=e.target.closest('[data-pm]'),w=$('phCv').parentNode;
+  if(z){const n=Math.min(6,Math.max(1,pV.z*(z.dataset.pz>0?1.5:1/1.5))),k=n/pV.z;phView(n<1.05?1:n,pV.x*k,pV.y*k)}
+  if(m){const [h,v]=m.dataset.pm.split(',').map(Number);h||v?phView(pV.z,pV.x-h*w.clientWidth*.25,pV.y-v*w.clientHeight*.25):phView(1,0,0)}
+});
+/* 2本指：拡大縮小と移動 */
+function pinch(){const [a,b]=[...pTch.values()],r=$('phCv').parentNode.getBoundingClientRect();
+  return {d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2-r.left-r.width/2,y:(a[1]+b[1])/2-r.top-r.height/2}}
 function openPh(i){
   const im=new Image();
-  im.onload=()=>{pIdx=i;pImg=im;pOps=[];pCur=null;pMos={};$('phCv').width=im.naturalWidth;$('phCv').height=im.naturalHeight;phDraw();phUI();open($('phOv'))};
+  im.onload=()=>{pIdx=i;pImg=im;pOps=[];pCur=null;pMos={};$('phCv').width=im.naturalWidth;$('phCv').height=im.naturalHeight;pTch.clear();pPin=null;phDraw();phUI();open($('phOv'));phView(1,0,0)};
   im.onerror=()=>toast('写真を開けませんでした');im.src=nPh[i];
 }
 const phPos=e=>{const c=$('phCv'),r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
 $('phCv').addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button)return;e.preventDefault();
+  if(e.button)return;e.preventDefault();
+  if(e.isPrimary)pTch.clear();
+  pTch.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pTch.size===2){
+    /* 2本目の指がついたら、いま描きかけたものは取り消して拡大に切り替える */
+    if(pCur&&pNew)pOps.pop();pCur=null;pPin={...pinch(),v:{...pV}};phDraw();phUI();
+  }
+  if(!e.isPrimary)return;
   try{$('phCv').setPointerCapture(e.pointerId)}catch(_){}
-  const M=Math.max($('phCv').width,$('phCv').height),r=M*$('phSize').value/100,p=phPos(e);pOff=[0,0];
+  const M=Math.max($('phCv').width,$('phCv').height),r=M*$('phSize').value/100/pV.z,p=phPos(e);pOff=[0,0];pNew=false;
   const hit=pTool==='d'&&[...pOps].reverse().find(o=>o.t==='d'&&Math.hypot(o.p[0]-p[0],o.p[1]-p[1])<o.r*.75);
   if(hit){pCur=hit;pOff=[hit.p[0]-p[0],hit.p[1]-p[1]];return}
   pCur=pTool==='m'?{t:'m',k:pKind,b:Math.max(10,Math.round(M*(.006+.054*$('phPow').value/100))),r,p:[p]}:{t:'d',k:pStamp,r,c:pColor,p};
-  pOps.push(pCur);phDraw();phUI();
+  pNew=true;pOps.push(pCur);phDraw();phUI();
 });
-$('phCv').addEventListener('pointermove',e=>{if(!pCur||!e.isPrimary)return;const p=phPos(e);if(pCur.t==='m')pCur.p.push(p);else pCur.p=[p[0]+pOff[0],p[1]+pOff[1]];phDraw()});
-['pointerup','pointercancel'].forEach(t=>$('phCv').addEventListener(t,e=>{if(e.isPrimary)pCur=null}));
+$('phCv').addEventListener('pointermove',e=>{
+  if(pTch.has(e.pointerId))pTch.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pPin){
+    if(pTch.size<2)return;
+    const n=pinch(),z=Math.min(6,Math.max(1,pPin.v.z*n.d/pPin.d)),k=z/pPin.v.z;
+    phView(z,n.x-(pPin.x-pPin.v.x)*k,n.y-(pPin.y-pPin.v.y)*k);return;
+  }
+  if(!pCur||!e.isPrimary)return;const p=phPos(e);if(pCur.t==='m')pCur.p.push(p);else pCur.p=[p[0]+pOff[0],p[1]+pOff[1]];if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})});
+['pointerup','pointercancel'].forEach(t=>$('phCv').addEventListener(t,e=>{pTch.delete(e.pointerId);if(!pTch.size)pPin=null;if(e.isPrimary&&pCur){pCur=null;phDraw()}}));
 $('phOv').addEventListener('click',e=>{
   const t=e.target.closest('[data-pt]'),c=e.target.closest('[data-pc]');
   const k=e.target.closest('[data-mk]'),st=e.target.closest('[data-ps]');
@@ -1328,14 +1385,23 @@ function shrink(file){return new Promise((res,rej)=>{
 $('nPhIn').addEventListener('change',async()=>{
   const fs=[...$('nPhIn').files].slice(0,3-nPh.length);$('nPhIn').value='';
   if(!fs.length)return;$('nPhAdd').disabled=true;$('nPhAdd').textContent='写真を準備中…';
-  for(const f of fs){try{nPh.push(await shrink(f))}catch(e){toast('読み込めない写真がありました')}}
+  let c=0;for(const f of fs){
+    $('nPhAdd').textContent=fs.length>1?`写真を準備中… ${++c}/${fs.length}`:'写真を準備中…';
+    await new Promise(r=>setTimeout(r,30));
+    try{nPh.push(await shrink(f));renderNPh()}catch(e){toast('読み込めない写真がありました')}
+  }
   $('nPhAdd').disabled=false;$('nPhAdd').textContent='📷 写真を追加';renderNPh();
 });
 $('nForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const data={date:$('nDate').value,title:$('nTitle').value.trim(),body:$('nBody').value.trim(),photos:nPh.slice(0,3),updated:Date.now()};
   if(!data.date||!data.title)return;
-  try{await db.doc('news/'+(nEditing||newId('n'))).set(data);ok(nEditing?'更新しました':'追加しました');resetN()}catch(err){fail(err)}
+  const b=$('nSave'),t=b.textContent;if(b.disabled)return;
+  if($('nPhAdd').disabled){toast('写真の準備が終わるまで少しお待ちください');return}
+  b.disabled=true;b.textContent='保存中…';
+  const slow=setTimeout(()=>toast('通信に時間がかかっています。このままお待ちください'),10000);
+  try{await db.doc('news/'+(nEditing||newId('n'))).set(data);ok(nEditing?'更新しました':'追加しました');resetN()}catch(err){b.textContent=t;fail(err)}
+  clearTimeout(slow);b.disabled=false;
 });
 
 $('cForm').addEventListener('submit',async e=>{
