@@ -208,6 +208,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .ntq button:active{transform:translate(2px,2px);box-shadow:none}
 .nph{display:grid;gap:8px}.nphl{font-size:13px;font-weight:700}
 .nph .btn{justify-self:start}
+.nphm{font-size:13px;line-height:1.6;margin:0;overflow-wrap:anywhere}.nphm:empty{display:none}
 .nphs{display:flex;flex-wrap:wrap;gap:8px}.nphs:empty{display:none}
 .nphs div{position:relative;width:96px;height:72px;border:2px solid var(--ink);border-radius:10px;background:#eee center/cover no-repeat}
 .nphs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--pink);color:#fff;font-weight:900;line-height:1;padding:0}
@@ -833,6 +834,7 @@ footer .copy span{font-size:15px;font-weight:700}
           <div class="nphs" id="nPhotos"></div>
           <button class="btn ghost" type="button" id="nPhAdd">📷 写真を追加</button>
           <input type="file" id="nPhIn" accept="image/*" multiple hidden>
+          <p class="nphm" id="nPhMsg" role="status"></p>
         </div>
         <div class="acts">
           <button class="btn pk" type="submit" id="nSave">追加する</button>
@@ -1225,7 +1227,7 @@ $('nEdit').addEventListener('click',e=>{
   if(ed){const n=news.find(x=>x.id===ed.dataset.ne);if(!n)return;nEditing=n.id;$('nDate').value=n.date;$('nTitle').value=n.title||'';$('nBody').value=n.body||'';nPh=(n.photos||[]).filter(okPh).slice(0,3);renderNPh();$('nSave').textContent='更新する';$('nCancel').hidden=false;$('nTitle').focus()}
   if(dl)delBtn(dl,async()=>{try{await db.doc('news/'+dl.dataset.nd).delete();ok('削除しました')}catch(err){fail(err)}});
 });
-function resetN(){nEditing=null;$('nForm').reset();$('nDate').value=today();nPh=[];renderNPh();$('nSave').textContent='追加する';$('nCancel').hidden=true}
+function resetN(){phWait=false;phMsg('');nEditing=null;$('nForm').reset();$('nDate').value=today();nPh=[];renderNPh();$('nSave').textContent='追加する';$('nCancel').hidden=true}
 $('nCancel').addEventListener('click',resetN);
 document.querySelector('.ntq').addEventListener('click',e=>{const b=e.target.closest('[data-nt]');if(!b)return;$('nTitle').value=b.dataset.nt;$('nTitle').focus()});
 /* 写真：選んだ画像を縮小してJPEGにする（1枚 約150KB以内） */
@@ -1375,22 +1377,47 @@ $('phOk').addEventListener('click',()=>{
   close($('phOv'));
 });
 $('phDl').addEventListener('click',()=>$('phCv').toBlob(b=>{if(!b){toast('画像を保存できませんでした');return}saveFile(b,`AmazingJam_写真_${today()}.jpg`);toast('画像を保存しました')},'image/jpeg',.92));
-function shrink(file){return new Promise((res,rej)=>{
-  const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{URL.revokeObjectURL(u);
-    const out=toJpg(im,im.naturalWidth,im.naturalHeight);out?res(out):rej(new Error('big'));
-  };
-  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('load'))};im.src=u;
-})}
+/* 写真の読み込み。iPhoneの大きな写真で失敗しても、別の方法で順に試す */
+const late=(p,ms)=>{let t;return Promise.race([p,new Promise((_,n)=>{t=setTimeout(()=>n(new Error('時間切れ')),ms)})]).finally(()=>clearTimeout(t))};
+const viaImg=b=>new Promise((res,rej)=>{
+  const u=URL.createObjectURL(b),im=new Image(),end=()=>setTimeout(()=>URL.revokeObjectURL(u),1000);
+  im.onload=()=>{try{res(toJpg(im,im.naturalWidth,im.naturalHeight))}catch(e){rej(e)}end()};
+  im.onerror=()=>{end();rej(new Error('開けない形式'))};im.src=u;
+});
+const viaBmp=async(b,o)=>{const m=await createImageBitmap(b,o);try{return toJpg(m,m.width,m.height)}finally{m.close&&m.close()}};
+/* 読み込みに失敗すると真っ白になることがあるので確かめる */
+const isBlank=d=>new Promise(r=>{const im=new Image();im.onerror=()=>r(true);im.onload=()=>{
+  const k=document.createElement('canvas');k.width=k.height=24;const x=k.getContext('2d');x.drawImage(im,0,0,24,24);
+  r(x.getImageData(0,0,24,24).data.every(v=>v>=254))};im.src=d});
+async function shrink(file){
+  let b=file,why='',white='';
+  try{b=new Blob([await late(file.arrayBuffer(),60000)],{type:file.type||'image/jpeg'})}catch(e){why='読み取り：'+(e.message||e.name)}
+  const ways=[()=>viaImg(b)];
+  if(window.createImageBitmap)ways.push(()=>viaBmp(b,{resizeWidth:1000,resizeQuality:'high'}),()=>viaBmp(b));
+  for(const w of ways){
+    try{const d=await late(w(),40000);if(!d){why='縮小できない';continue}if(!await isBlank(d))return d;white=d;why='真っ白になる'}
+    catch(e){why=e.message||e.name}
+  }
+  if(white&&ways.length>1)return white;
+  throw new Error(why||'不明');
+}
+let phWait=false;
+const phMsg=t=>{$('nPhMsg').textContent=t};
+$('nPhAdd').addEventListener('click',()=>{phWait=true;phMsg('写真を選んだあと、ここに出るまで数秒〜数十秒かかることがあります。写真が出てから保存してください。')});
+$('nPhIn').addEventListener('cancel',()=>{phWait=false;phMsg('')});
 $('nPhIn').addEventListener('change',async()=>{
-  const fs=[...$('nPhIn').files].slice(0,3-nPh.length);$('nPhIn').value='';
-  if(!fs.length)return;$('nPhAdd').disabled=true;$('nPhAdd').textContent='写真を準備中…';
-  let c=0;for(const f of fs){
+  const fs=[...$('nPhIn').files].slice(0,3-nPh.length);phWait=false;
+  if(!fs.length){phMsg('');return}
+  const bad=[];let c=0;$('nPhAdd').disabled=true;
+  for(const f of fs){
     $('nPhAdd').textContent=fs.length>1?`写真を準備中… ${++c}/${fs.length}`:'写真を準備中…';
     await new Promise(r=>setTimeout(r,30));
-    try{nPh.push(await shrink(f));renderNPh()}catch(e){toast('読み込めない写真がありました')}
+    try{nPh.push(await shrink(f));renderNPh()}
+    catch(e){bad.push(`${f.name||'写真'}（${f.type||'形式不明'}・${(f.size/1048576).toFixed(1)}MB・${e.message}）`)}
   }
+  $('nPhIn').value='';
   $('nPhAdd').disabled=false;$('nPhAdd').textContent='📷 写真を追加';renderNPh();
+  phMsg(bad.length?'読み込めない写真がありました：'+bad.join('、'):'');
 });
 $('nForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -1398,6 +1425,7 @@ $('nForm').addEventListener('submit',async e=>{
   if(!data.date||!data.title)return;
   const b=$('nSave'),t=b.textContent;if(b.disabled)return;
   if($('nPhAdd').disabled){toast('写真の準備が終わるまで少しお待ちください');return}
+  if(phWait){phWait=false;phMsg('選んだ写真がまだ届いていません。少し待つと出てきます。写真なしで保存するときは、もう一度ボタンを押してください。');return}
   b.disabled=true;b.textContent='保存中…';
   const slow=setTimeout(()=>toast('通信に時間がかかっています。このままお待ちください'),10000);
   try{await db.doc('news/'+(nEditing||newId('n'))).set(data);ok(nEditing?'更新しました':'追加しました');resetN()}catch(err){b.textContent=t;fail(err)}
