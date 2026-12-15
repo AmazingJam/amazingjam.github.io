@@ -224,8 +224,8 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .pview button:disabled{opacity:.35}
 .pzm button{width:46px;height:46px;border-radius:50%;background:var(--yel);font-size:22px;line-height:1}
 .pud button{min-height:40px;padding:4px 14px;border-radius:999px;font-size:14px}
-.pad{flex:none;display:grid;grid-template:repeat(3,42px)/repeat(3,42px);gap:3px}
-.pad button{border-radius:12px;font-size:16px;line-height:1}.pad .all{font-size:12px;background:var(--yel)}
+.pdir{flex:none;display:grid;grid-template:repeat(3,42px)/repeat(3,42px);gap:3px}
+.pdir button{border-radius:12px;font-size:16px;line-height:1}.pdir .all{font-size:12px;background:var(--yel)}
 .ptl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;font-weight:700}
 .ptl>button:not(.btn){min-height:42px;padding:4px 14px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;font-size:14px}
 .ptl>button[aria-pressed=true]{background:var(--yel)!important;box-shadow:2px 2px 0 var(--ink)}
@@ -892,7 +892,7 @@ footer .copy span{font-size:15px;font-weight:700}
         <div class="pzm"><button type="button" data-pz="-1" aria-label="縮小">－</button><output id="phZ">100%</output><button type="button" data-pz="1" aria-label="拡大">＋</button></div>
         <div class="pud"><button type="button" id="phUndo">↩ 1つ戻す</button><button type="button" id="phClear">最初に戻す</button></div>
       </div>
-      <div class="pad" role="group" aria-label="写真の見える位置を動かす">
+      <div class="pdir" role="group" aria-label="写真の見える位置を動かす">
         <button type="button" data-pm="0,-1" style="grid-area:1/2" aria-label="上へ">▲</button>
         <button type="button" data-pm="-1,0" style="grid-area:2/1" aria-label="左へ">◀</button>
         <button type="button" data-pm="0,0" style="grid-area:2/2" class="all">全体</button>
