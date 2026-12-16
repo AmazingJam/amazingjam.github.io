@@ -217,8 +217,8 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .nphs .phe{top:auto;right:0;left:0;bottom:0;width:100%;height:26px;border:0;border-top:2px solid var(--ink);border-radius:0 0 7px 7px;background:#fff;color:var(--ink);font-size:12px;font-weight:700}
 /* 写真の加工画面 */
 #phOv{grid-template-columns:minmax(0,1fr)}
-.pcvw{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#e9e4da;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
-.pcvw canvas{display:block;max-width:100%;max-height:44vh;transform-origin:50% 50%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pcvw{--pvh:44vh;touch-action:none;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#e9e4da;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.pcvw canvas{display:block;width:min(100%,calc(var(--pvh) * var(--pr,1)));height:auto;transform-origin:50% 50%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pview{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 .pvl{display:grid;gap:10px;justify-items:start}
 .pzm{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.pzm output{min-width:3.4em;text-align:center}
@@ -235,7 +235,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .ptl>button:disabled{opacity:.4}
 .ptl label{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
 .ptl input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--pink)}
-@media(max-width:600px){.ptl label{flex-basis:100%}.pcvw canvas{max-height:40vh}}
+@media(max-width:600px){.ptl label{flex-basis:100%}.pcvw{--pvh:40vh}}
 .pcol{display:flex;gap:8px}.pcol[hidden]{display:none}
 .ptl[hidden]{display:none}
 .ptl output{min-width:3.2em;text-align:right}
@@ -594,6 +594,7 @@ nav .links a:hover{background:var(--yel);transform:rotate(-3deg)}
 /* 活動報告の更新を知らせる帯（お知らせの上に自動で出る） */
 .rnew{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;width:100%;max-width:860px;margin:0 0 14px;padding:12px 20px;text-align:left;background:#ece5ff;color:var(--ink);border:var(--bd);border-radius:20px;box-shadow:var(--sh);font-size:15px;font-weight:700;line-height:1.5}
 .rnew[hidden]{display:none}
+.news .rnew{margin:0}
 .rnew time{background:var(--yel);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:14px}
 .rnew .rt{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
 .rnew .go{color:var(--ink);border-bottom:2px solid var(--pink)}
@@ -850,7 +851,7 @@ footer .copy span{font-size:15px;font-weight:700}
         <div class="full ntq"><span>よく使うタイトル：</span><button type="button" data-nt="出演情報！" data-for="n">出演情報！</button><button type="button" data-nt="演奏しました！" data-for="r" hidden>演奏しました！</button><button type="button" data-nt="アメジャムびより🎺" data-for="r" hidden>アメジャムびより🎺</button><button type="button" data-nt="アメジャムタイム☕" data-for="r" hidden>アメジャムタイム☕</button></div>
         <label class="full">本文<textarea id="nBody" maxlength="600"></textarea></label>
         <div class="full nph">
-          <span class="nphl">写真（3枚まで・「加工」でモザイクやスタンプをつけられます）</span>
+          <span class="nphl">写真（3枚まで・「加工」でトリミング・モザイク・スタンプができます）</span>
           <div class="nphs" id="nPhotos"></div>
           <button class="btn ghost" type="button" id="nPhAdd">📷 写真を追加</button>
           <input type="file" id="nPhIn" accept="image/*" multiple hidden>
@@ -925,6 +926,13 @@ footer .copy span{font-size:15px;font-weight:700}
     <div class="ptl">
       <button type="button" data-pt="m" aria-pressed="true">▦ モザイク</button>
       <button type="button" data-pt="d" aria-pressed="false">★ スタンプ</button>
+      <button type="button" data-pt="c" aria-pressed="false">✂ トリミング</button>
+    </div>
+    <div class="ptl" id="phCrp" hidden>
+      <span>形</span>
+      <button type="button" data-ca="43" aria-pressed="true">HPの形（4:3）</button>
+      <button type="button" data-ca="free" aria-pressed="false">自由</button>
+      <button class="btn ghost" type="button" id="phCut">✂ この範囲で切り取る</button>
     </div>
     <div class="ptl" id="phMoz">
       <span>種類</span>
@@ -937,7 +945,7 @@ footer .copy span{font-size:15px;font-weight:700}
       <div class="pcol pstp" id="phSt"></div>
       <div class="pcol" id="phCol"></div>
     </div>
-    <div class="ptl">
+    <div class="ptl" id="phSzR">
       <label>大きさ<input type="range" id="phSize" min="2" max="20" step="0.5" value="6"></label>
     </div>
     <p class="ehint" id="phHint" style="margin-bottom:0"></p>
@@ -1050,20 +1058,28 @@ $('calToday').addEventListener('click',()=>{view={y:now0.getFullYear(),m:now0.ge
 /* お知らせと活動報告は同じ news に保存し、活動報告は ID の先頭を「rep」にして見分ける */
 const isRep=n=>String(n.id).startsWith('rep');
 const niHtml=(n,l)=>{const d=parse(n.date);return `<article class="ni"><time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:''}${phHtml(n.photos,l)}</div></article>`};
-/* 活動報告を追加・更新すると、14日間お知らせに案内を出す（いちばん新しく更新した1件だけ） */
+/* 活動報告を追加・更新すると、お知らせに案内を出す。
+   いちばん新しい1件は14日間お知らせの上に、それ以外は「過去のお知らせ」に日付順で並べる。
+   日付は活動した日。案内は活動報告から毎回作るので、活動報告を削除すると案内も消える */
 const RDAYS=14;
-const newRep=()=>reps.filter(r=>r.updated&&Date.now()-r.updated<RDAYS*864e5).sort((a,b)=>b.updated-a.updated)[0];
+const repAt=r=>r.updated||parse(r.date).getTime();
+const newRep=()=>reps.filter(r=>Date.now()-repAt(r)<RDAYS*864e5).sort((a,b)=>repAt(b)-repAt(a))[0];
+const repIn=r=>{const d=parse(r.date);return `<time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><span class="rt">活動報告を更新しました！「${esc(r.title)}」</span><span class="go">見る →</span>`};
 function renderNews(){
-  const draw=(k,list,all,name,none)=>{
-    const NN=1,b=$(k+'More');b.hidden=list.length<=NN;
+  const draw=(k,html,first,all,name,none)=>{
+    const b=$(k+'More');b.hidden=html.length<=first.length;
     b.textContent=all?'閉じる':`過去の${name}を見る`;b.setAttribute('aria-expanded',all);
-    $(k+'List').innerHTML=list.length?(all?list:list.slice(0,NN)).map(n=>niHtml(n,name)).join(''):`<p class="empty">${none}</p>`;
+    $(k+'List').innerHTML=(all?html:first).join('')||`<p class="empty">${none}</p>`;
   };
   const r=newRep(),rn=$('rNew');rn.hidden=!r;
-  if(r){const d=new Date(r.updated);rn.innerHTML=`<time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><span class="rt">活動報告を更新しました！「${esc(r.title)}」</span><span class="go">見る →</span>`}
-  draw('n',news,nAll,'お知らせ','現在お知らせはありません。');
-  $('nList').hidden=!!r&&!news.length;
-  draw('r',reps,rAll,'活動報告','活動報告はまだありません。');
+  if(r){rn.innerHTML=repIn(r);rn.dataset.rid=r.id}
+  const nh=news.map(n=>niHtml(n,'お知らせ'));
+  const mix=[...news.map((n,i)=>[n.date,nh[i]]),...reps.filter(x=>x!==r).map(x=>[x.date,`<button class="rnew" type="button" data-rid="${esc(x.id)}">${repIn(x)}</button>`])]
+    .sort((a,b)=>b[0].localeCompare(a[0])).map(x=>x[1]);
+  draw('n',mix,nh.slice(0,1),nAll,'お知らせ','現在お知らせはありません。');
+  $('nList').hidden=!!r&&!news.length&&!(nAll&&mix.length);
+  const rh=reps.map(n=>niHtml(n,'活動報告'));
+  draw('r',rh,rh.slice(0,1),rAll,'活動報告','活動報告はまだありません。');
 }
 /* ---- お知らせの写真 ----
    画像は <img> ではなく背景として表示し、上に透明な板を重ねています。
@@ -1076,8 +1092,9 @@ function phHtml(list,name){
 ['contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.nimgs'))e.preventDefault()}));
 
 $('nMore').addEventListener('click',()=>{nAll=!nAll;renderNews();if(!nAll)$('news').scrollIntoView({block:'start'})});
-$('rNew').addEventListener('click',()=>{
-  const r=newRep();if(!r)return;const i=reps.indexOf(r);
+$('news').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rid]');if(!b)return;
+  const i=reps.findIndex(r=>r.id===b.dataset.rid);if(i<0)return;
   if(i>0&&!rAll){rAll=true;renderNews()}
   (i>0?$('rList').children[i]:$('report')).scrollIntoView({block:i>0?'center':'start',behavior:'smooth'});
 });
@@ -1304,18 +1321,43 @@ function toJpg(src,w,h){
   return '';
 }
 /* 写真の加工：モザイクとスタンプ。決定すると写真そのものに焼き込む（元の写真は残らない） */
-const PC=['#f0646a','#ffd23f','#4fd1b0','#1e2656','#ffffff'];
-const ST=[['maru','丸'],['smile','にこちゃん'],['star','星'],['heart','ハート'],['flower','花'],['note','音符']];
-let pIdx=-1,pImg=null,pOps=[],pCur=null,pTool='m',pColor=PC[0],pStamp='smile',pKind='sq',pOff=[0,0],pRaf=0,pMos={},pV={z:1,x:0,y:0},pTch=new Map(),pPin=null,pNew=false;
+const PC=['#f0646a','#ffd23f','#4fd1b0','#9152d6','#1e2656','#ffffff'];
+const ST=[['onpu','まる音符'],['smile','にこちゃん'],['star','星'],['heart','ハート'],['flower','花'],['note','音符'],['jam','ジャムのびん'],['logo','ロゴ']];
+let pIdx=-1,pImg=null,pOps=[],pCur=null,pTool='m',pColor=PC[0],pStamp='smile',pKind='sq',pOff=[0,0],pRaf=0,pMos={},pV={z:1,x:0,y:0},pTch=new Map(),pPin=null,pNew=false,pOrig=null,pCrop=null,pAsp='43';
+const RND=['onpu','smile']; /* 「大きな丸に♪のはた」の形にするスタンプ */
+/* ロゴスタンプ用：HPのロゴを白と紺で用意しておく */
+const LG={};[['w','#ffffff'],['i','#1e2656']].forEach(([k,c])=>loadLogo(c).then(v=>{LG[k]=v;if(!$('phOv').hidden&&pImg){phDraw();phUI()}}));
+function box(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 /* スタンプを1つ描く（中心 a,b・大きさ r・色 c） */
 function stamp(x,k,a,b,r,c){
-  const ink='#1e2656',fg=c===ink?'#fff':ink;
+  const ink='#1e2656',fg=c===ink?'#fff':ink,base=RND.includes(k);
   x.save();x.translate(a,b);x.scale(r,r);x.lineWidth=.08;x.lineJoin=x.lineCap='round';x.strokeStyle=ink;x.fillStyle=c;x.beginPath();
-  if(k==='star')for(let i=0;i<10;i++){const q=i%2?.56:1.12,t=-Math.PI/2+i*Math.PI/5;x.lineTo(Math.cos(t)*q,Math.sin(t)*q+.06)}
+  if(k==='logo'){
+    const lg=['#ffd23f','#4fd1b0','#ffffff'].includes(c)?LG.i:LG.w;
+    box(x,-1.75,-.6,3.5,1.2,.6);x.fill();x.stroke();
+    if(lg){const w=2.9,h=w*lg.height/lg.width;x.imageSmoothingQuality='high';x.drawImage(lg,-w/2,-h/2,w,h)}
+    x.restore();return;
+  }
+  if(k==='jam'){
+    box(x,-.9,-.66,1.8,1.74,.34);x.fill();x.stroke();
+    x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=.1;x.beginPath();x.moveTo(-.7,-.28);x.lineTo(-.7,-.02);x.stroke();x.strokeStyle=ink;x.lineWidth=.08;
+    x.fillStyle=c==='#ffd23f'?'#f0646a':'#ffd23f';box(x,-.76,-1.08,1.52,.44,.12);x.fill();x.stroke();
+    x.fillStyle='#fff8ec';box(x,-.56,-.3,1.12,1.08,.2);x.fill();x.stroke();
+    x.fillStyle=ink;x.beginPath();x.ellipse(-.12,.5,.19,.14,-.3,0,7);x.fill();
+    x.lineWidth=.09;x.beginPath();x.moveTo(.04,.46);x.lineTo(.04,-.12);x.quadraticCurveTo(.12,.08,.32,.12);x.quadraticCurveTo(.4,.2,.3,.34);x.stroke();
+    x.restore();return;
+  }
+  if(base){ /* 団オリジナルの形（ふちなし） */
+    x.arc(0,0,1,0,7);x.fill();x.beginPath();x.moveTo(.69,-.5);x.lineTo(.767,-1.09);x.lineTo(.767,-1.19);x.quadraticCurveTo(.79,-1.25,.82,-1.19);
+    x.bezierCurveTo(.83,-1.12,.86,-1.1,.89,-1.06);x.bezierCurveTo(1,-.91,1.18,-.94,1.31,-.88);x.quadraticCurveTo(1.39,-.84,1.387,-.77);
+    x.bezierCurveTo(1.36,-.66,1.3,-.57,1.2,-.535);x.quadraticCurveTo(1.15,-.54,1.18,-.585);x.quadraticCurveTo(1.22,-.63,1.17,-.71);
+    x.bezierCurveTo(1.04,-.81,.94,-.93,.816,-1.035);x.lineTo(.77,-.5);
+  }
+  else if(k==='star')for(let i=0;i<10;i++){const q=i%2?.56:1.12,t=-Math.PI/2+i*Math.PI/5;x.lineTo(Math.cos(t)*q,Math.sin(t)*q+.06)}
   else if(k==='heart'){x.moveTo(0,1);x.bezierCurveTo(-1.5,0,-1.15,-1,-.5,-.95);x.bezierCurveTo(-.2,-.93,0,-.7,0,-.52);x.bezierCurveTo(0,-.7,.2,-.93,.5,-.95);x.bezierCurveTo(1.15,-1,1.5,0,0,1)}
   else if(k==='flower')for(let i=0;i<6;i++){const t=i*Math.PI/3-Math.PI/2;x.arc(Math.cos(t)*.62,Math.sin(t)*.62,.4,t-1.45,t+1.45)}
   else x.arc(0,0,1,0,7);
-  x.closePath();x.fill();x.stroke();
+  x.closePath();x.fill();if(!base)x.stroke();
   x.fillStyle=x.strokeStyle=fg;
   if(k==='smile'){
     x.beginPath();x.ellipse(-.33,-.2,.1,.16,0,0,7);x.fill();x.beginPath();x.ellipse(.33,-.2,.1,.16,0,0,7);x.fill();
@@ -1329,31 +1371,31 @@ function stamp(x,k,a,b,r,c){
   }
   x.restore();
 }
-$('phCol').innerHTML=PC.map((c,i)=>`<button type="button" data-pc="${c}" style="background:${c}" aria-label="スタンプの色 ${['ピンク','黄色','ミント','紺','白'][i]}"></button>`).join('');
+$('phCol').innerHTML=PC.map((c,i)=>`<button type="button" data-pc="${c}" style="background:${c}" aria-label="スタンプの色 ${['ピンク','黄色','ミント','紫','紺','白'][i]}"></button>`).join('');
 $('phSt').innerHTML=ST.map(([k,n])=>`<button type="button" data-ps="${k}" aria-label="${n}のスタンプ"></button>`).join('');
 function phUI(){
   const on=(a,v)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-'+a)===v));
-  on('pt',pTool);on('pc',pColor);on('ps',pStamp);on('mk',pKind);
-  document.querySelectorAll('[data-ps]').forEach(b=>{const k=document.createElement('canvas');k.width=k.height=72;stamp(k.getContext('2d'),b.dataset.ps,36,36,29,pColor);b.style.backgroundImage=`url(${k.toDataURL()})`});
-  $('phMoz').hidden=pTool!=='m';$('phStp').hidden=pTool!=='d';$('phPowV').textContent=$('phPow').value+'%';
+  on('pt',pTool);on('pc',pColor);on('ps',pStamp);on('mk',pKind);on('ca',pAsp);
+  document.querySelectorAll('[data-ps]').forEach(b=>{const k=document.createElement('canvas');k.width=k.height=72;b.dataset.ps==='logo'?stamp(k.getContext('2d'),'logo',36,36,19,pColor):RND.includes(b.dataset.ps)?stamp(k.getContext('2d'),b.dataset.ps,29,41,26,pColor):stamp(k.getContext('2d'),b.dataset.ps,36,36,29,pColor);b.style.backgroundImage=`url(${k.toDataURL()})`});
+  $('phMoz').hidden=pTool!=='m';$('phStp').hidden=pTool!=='d';$('phCrp').hidden=pTool!=='c';$('phSzR').hidden=pTool==='c';$('phPowV').textContent=$('phPow').value+'%';
   $('phUndo').disabled=$('phClear').disabled=!pOps.length;
-  $('phHint').textContent=pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
+  $('phHint').textContent=pTool==='c'?'枠の角を動かして大きさを、枠の中を動かして位置を決めてください。HPでは写真が4:3の形で表示されます。':pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
 }
 /* 写真全体にモザイクをかけた画像を作り、なぞった所にだけ塗る（k：種類 b：粗さ） */
 function mosaic(k,b){
   if(pMos[k+b])return pMos[k+b];
   const W=pImg.naturalWidth,H=pImg.naturalHeight,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
   const sw=Math.ceil(W/b),sh=Math.ceil(H/b),s=mk(sw,sh),a=s.getContext('2d');
-  a.imageSmoothingQuality='high';a.drawImage(pImg,0,0,W/b,H/b);
+  a.imageSmoothingQuality='high';a.fillStyle='#fff';a.fillRect(0,0,sw,sh);a.drawImage(pImg,0,0,sw,sh); /* 端のマスが透けないよう、全部のマスを埋める */
   const o=mk(W,H),x=o.getContext('2d');x.imageSmoothingEnabled=k==='blur';x.imageSmoothingQuality='high';
-  x.drawImage(s,0,0,sw*b,sh*b);
+  x.drawImage(pImg,0,0);x.drawImage(s,0,0,W,H);const cw=W/sw,ch=H/sh;
   if(k==='dot'){
     const d=a.getImageData(0,0,sw,sh).data;x.fillStyle='rgba(255,255,255,.55)';x.fillRect(0,0,W,H);
-    for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){const q=(j*sw+i)*4;x.fillStyle=`rgb(${d[q]},${d[q+1]},${d[q+2]})`;x.beginPath();x.arc((i+.5)*b,(j+.5)*b,b*.46,0,7);x.fill()}
+    for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){const q=(j*sw+i)*4;x.fillStyle=`rgb(${d[q]},${d[q+1]},${d[q+2]})`;x.beginPath();x.arc((i+.5)*cw,(j+.5)*ch,Math.min(cw,ch)*.46,0,7);x.fill()}
   }
   return pMos[k+b]=o;
 }
-function phDraw(){
+function phDraw(clean){
   const cv=$('phCv'),x=cv.getContext('2d');x.drawImage(pImg,0,0);
   /* スタンプの下が透けて見えないよう、モザイク→スタンプの順に描く */
   pOps.filter(o=>o.t==='m').forEach(o=>{
@@ -1362,7 +1404,56 @@ function phDraw(){
     o.p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(o.p.length===1)x.lineTo(o.p[0][0]+.01,o.p[0][1]);x.stroke();
   });
   pOps.filter(o=>o.t==='d').forEach(o=>stamp(x,o.k,o.p[0],o.p[1],o.r,o.c));
+  if(pTool==='c'&&pCrop&&clean!==true)cropDraw(x,cv);
 }
+/* ---- トリミング ---- */
+const phPx=()=>{const c=$('phCv');return c.width/(c.getBoundingClientRect().width||c.width)}; /* 画面の1pxが写真の何pxか */
+function cropDraw(x,cv){
+  const {x:a,y:b,w,h}=pCrop,u=phPx(),W=cv.width,H=cv.height,L=Math.min(26*u,w/3,h/3),i=2.5*u;
+  x.save();x.fillStyle='rgba(15,19,48,.6)';x.beginPath();x.rect(0,0,W,H);x.rect(a,b,w,h);x.fill('evenodd');
+  x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=u;x.beginPath();
+  for(const t of [1/3,2/3]){x.moveTo(a+w*t,b);x.lineTo(a+w*t,b+h);x.moveTo(a,b+h*t);x.lineTo(a+w,b+h*t)}x.stroke();
+  for(const [c,l] of [['#1e2656',8],['#ffd23f',5]]){
+    x.strokeStyle=c;x.lineWidth=l*u;x.lineCap='round';x.lineJoin='round';x.beginPath();
+    for(const [cx,cy,dx,dy] of [[a+i,b+i,1,1],[a+w-i,b+i,-1,1],[a+i,b+h-i,1,-1],[a+w-i,b+h-i,-1,-1]]){x.moveTo(cx+dx*L,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+dy*L)}x.stroke();
+  }
+  x.restore();
+}
+function cropReset(){
+  const W=$('phCv').width,H=$('phCv').height;let w=W,h=H;
+  if(pAsp==='43'){w=Math.min(W,H*4/3);h=w*3/4}
+  pCrop={x:(W-w)/2,y:(H-h)/2,w,h};
+}
+function cropStart(p){
+  const c=pCrop,near=Math.min(34*phPx(),c.w/3,c.h/3),out=34*phPx(),[a,b]=p;
+  if(a<c.x-out||a>c.x+c.w+out||b<c.y-out||b>c.y+c.h+out)return null;
+  let h=a<c.x+near?-1:a>c.x+c.w-near?1:0,v=b<c.y+near?-1:b>c.y+c.h-near?1:0;
+  if(pAsp==='43'&&!(h&&v))h=v=0; /* 4:3のときは角だけで大きさを変える */
+  return {t:'c',h,v,p,r:{...c}};
+}
+function cropMove(p){
+  const {h,v,p:s,r}=pCur,W=$('phCv').width,H=$('phCv').height,dx=p[0]-s[0],dy=p[1]-s[1],lim=(n,a,b)=>Math.min(b,Math.max(a,n));
+  if(!h&&!v){pCrop={...r,x:lim(r.x+dx,0,W-r.w),y:lim(r.y+dy,0,H-r.h)};return}
+  const min=Math.min(80,r.w,r.h),mw=h<0?r.x+r.w:W-r.x,mh=v<0?r.y+r.h:H-r.y;
+  let w=h?lim(r.w+h*dx,min,mw):r.w,t=v?lim(r.h+v*dy,min,mh):r.h;
+  if(pAsp==='43'){w=lim(Math.max(w,t*4/3),min,Math.min(mw,mh*4/3));t=w*3/4}
+  pCrop={x:h<0?r.x+r.w-w:r.x,y:v<0?r.y+r.h-t:r.y,w,h:t};
+}
+function phSet(im){
+  const c=$('phCv');pImg=im;pMos={};pCur=null;c.width=im.naturalWidth;c.height=im.naturalHeight;
+  c.style.setProperty('--pr',c.width/c.height);if(pTool==='c')cropReset();
+}
+/* 切り取る。つけたモザイクやスタンプも一緒にずらす。「1つ戻す」で切り取る前に戻せる */
+function cropCut(){
+  const W=$('phCv').width,H=$('phCv').height;if(!pCrop)return false;
+  const x=Math.round(pCrop.x),y=Math.round(pCrop.y),w=Math.min(W-x,Math.round(pCrop.w)),h=Math.min(H-y,Math.round(pCrop.h));
+  if(w>=W-1&&h>=H-1)return false;
+  const k=document.createElement('canvas');k.width=k.naturalWidth=w;k.height=k.naturalHeight=h;k.getContext('2d').drawImage(pImg,x,y,w,h,0,0,w,h);
+  const prev={img:pImg,ops:pOps};
+  pOps=pOps.map(o=>o.t==='m'?{...o,p:o.p.map(([a,b])=>[a-x,b-y])}:o.t==='d'?{...o,p:[o.p[0]-x,o.p[1]-y]}:o);
+  pOps.push({t:'cut',prev});phSet(k);phView(1,0,0);phDraw();phUI();return true;
+}
+$('phCut').addEventListener('click',()=>{toast(cropCut()?'切り取りました':'枠を動かして、残したい範囲を選んでください')});
 /* 拡大・移動（見え方だけを変える。写真そのものは変わらない） */
 function phView(z,x,y){
   const c=$('phCv'),w=c.parentNode;z=Math.min(6,Math.max(1,z));
@@ -1384,11 +1475,12 @@ function pinch(){const [a,b]=[...pTch.values()],r=$('phCv').parentNode.getBoundi
   return {d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2-r.left-r.width/2,y:(a[1]+b[1])/2-r.top-r.height/2}}
 function openPh(i){
   const im=new Image();
-  im.onload=()=>{pIdx=i;pImg=im;pOps=[];pCur=null;pMos={};$('phCv').width=im.naturalWidth;$('phCv').height=im.naturalHeight;pTch.clear();pPin=null;phDraw();phUI();open($('phOv'));phView(1,0,0)};
+  im.onload=()=>{pIdx=i;pOrig=im;pOps=[];if(pTool==='c')pTool='m';pCrop=null;phSet(im);pTch.clear();pPin=null;phDraw();phUI();open($('phOv'));phView(1,0,0)};
   im.onerror=()=>toast('写真を開けませんでした');im.src=nPh[i];
 }
 const phPos=e=>{const c=$('phCv'),r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
-$('phCv').addEventListener('pointerdown',e=>{
+const phBox=$('phCv').parentNode; /* 写真の外側からなぞり始めても、端にかかるようにする */
+phBox.addEventListener('pointerdown',e=>{
   if(e.button)return;e.preventDefault();
   if(e.isPrimary)pTch.clear();
   pTch.set(e.pointerId,[e.clientX,e.clientY]);
@@ -1397,38 +1489,43 @@ $('phCv').addEventListener('pointerdown',e=>{
     if(pCur&&pNew)pOps.pop();pCur=null;pPin={...pinch(),v:{...pV}};phDraw();phUI();
   }
   if(!e.isPrimary)return;
-  try{$('phCv').setPointerCapture(e.pointerId)}catch(_){}
+  try{phBox.setPointerCapture(e.pointerId)}catch(_){}
   const M=Math.max($('phCv').width,$('phCv').height),r=M*$('phSize').value/100/pV.z,p=phPos(e);pOff=[0,0];pNew=false;
-  const hit=pTool==='d'&&[...pOps].reverse().find(o=>o.t==='d'&&Math.hypot(o.p[0]-p[0],o.p[1]-p[1])<o.r*.75);
+  if(pTool==='c'){pCur=pTch.size>1?null:cropStart(p);return}
+  const hit=pTool==='d'&&[...pOps].reverse().find(o=>{if(o.t!=='d')return false;const a=Math.abs(o.p[0]-p[0]),b=Math.abs(o.p[1]-p[1]);return o.k==='logo'?a<o.r*1.7&&b<o.r*.6:Math.hypot(a,b)<o.r*.75});
   if(hit){pCur=hit;pOff=[hit.p[0]-p[0],hit.p[1]-p[1]];return}
   pCur=pTool==='m'?{t:'m',k:pKind,b:Math.max(10,Math.round(M*(.006+.054*$('phPow').value/100))),r,p:[p]}:{t:'d',k:pStamp,r,c:pColor,p};
   pNew=true;pOps.push(pCur);phDraw();phUI();
 });
-$('phCv').addEventListener('pointermove',e=>{
+phBox.addEventListener('pointermove',e=>{
   if(pTch.has(e.pointerId))pTch.set(e.pointerId,[e.clientX,e.clientY]);
   if(pPin){
     if(pTch.size<2)return;
     const n=pinch(),z=Math.min(6,Math.max(1,pPin.v.z*n.d/pPin.d)),k=z/pPin.v.z;
     phView(z,n.x-(pPin.x-pPin.v.x)*k,n.y-(pPin.y-pPin.v.y)*k);return;
   }
-  if(!pCur||!e.isPrimary)return;const p=phPos(e);if(pCur.t==='m')pCur.p.push(p);else pCur.p=[p[0]+pOff[0],p[1]+pOff[1]];if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})});
-['pointerup','pointercancel'].forEach(t=>$('phCv').addEventListener(t,e=>{pTch.delete(e.pointerId);if(!pTch.size)pPin=null;if(e.isPrimary&&pCur){pCur=null;phDraw()}}));
+  if(!pCur||!e.isPrimary)return;const p=phPos(e);if(pCur.t==='c')cropMove(p);else if(pCur.t==='m')pCur.p.push(p);else pCur.p=[p[0]+pOff[0],p[1]+pOff[1]];if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})});
+['pointerup','pointercancel'].forEach(t=>phBox.addEventListener(t,e=>{pTch.delete(e.pointerId);if(!pTch.size)pPin=null;if(e.isPrimary&&pCur){pCur=null;phDraw()}}));
 $('phOv').addEventListener('click',e=>{
   const t=e.target.closest('[data-pt]'),c=e.target.closest('[data-pc]');
   const k=e.target.closest('[data-mk]'),st=e.target.closest('[data-ps]');
-  if(t)pTool=t.dataset.pt;if(c)pColor=c.dataset.pc;if(k)pKind=k.dataset.mk;if(st)pStamp=st.dataset.ps;if(t||c||k||st)phUI();
+  const ca=e.target.closest('[data-ca]');
+  if(t&&t.dataset.pt!==pTool||ca){if(t)pTool=t.dataset.pt;if(ca)pAsp=ca.dataset.ca;pCrop=null;if(pTool==='c')cropReset();phDraw();phUI()}
+  if(c)pColor=c.dataset.pc;if(k)pKind=k.dataset.mk;if(st)pStamp=st.dataset.ps;if(t||c||k||st)phUI();
 });
 $('phPow').addEventListener('input',()=>{$('phPowV').textContent=$('phPow').value+'%'});
-$('phUndo').addEventListener('click',()=>{pOps.pop();phDraw();phUI()});
-$('phClear').addEventListener('click',()=>{pOps=[];phDraw();phUI()});
+$('phUndo').addEventListener('click',()=>{const o=pOps.pop();if(o&&o.t==='cut'){pOps=o.prev.ops;phSet(o.prev.img);phView(1,0,0)}phDraw();phUI()});
+$('phClear').addEventListener('click',()=>{pOps=[];phSet(pOrig);phView(1,0,0);phDraw();phUI()});
 $('phOk').addEventListener('click',()=>{
+  if(pTool==='c')cropCut(); /* 枠を決めたまま「決定」を押したときも切り取る */
+  phDraw(true);
   if(pOps.length){
     const out=toJpg($('phCv'),$('phCv').width,$('phCv').height);if(!out){toast('写真を保存できませんでした');return}
     nPh[pIdx]=out;renderNPh();toast(`加工しました。「${$('nSave').textContent}」で反映されます`);
   }
   close($('phOv'));
 });
-$('phDl').addEventListener('click',()=>$('phCv').toBlob(b=>{if(!b){toast('画像を保存できませんでした');return}saveFile(b,`AmazingJam_写真_${today()}.jpg`);toast('画像を保存しました')},'image/jpeg',.92));
+$('phDl').addEventListener('click',()=>{if(pTool==='c')cropCut();phDraw(true);$('phCv').toBlob(b=>{phDraw();if(!b){toast('画像を保存できませんでした');return}saveFile(b,`AmazingJam_写真_${today()}.jpg`);toast('画像を保存しました')},'image/jpeg',.92)});
 /* 写真の読み込み。iPhoneの大きな写真で失敗しても、別の方法で順に試す */
 const late=(p,ms)=>{let t;return Promise.race([p,new Promise((_,n)=>{t=setTimeout(()=>n(new Error('時間切れ')),ms)})]).finally(()=>clearTimeout(t))};
 const viaImg=b=>new Promise((res,rej)=>{
