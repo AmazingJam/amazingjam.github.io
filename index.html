@@ -48,7 +48,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
   <div class="wrap">
     <a href="#top" aria-label="Amazing Jam♪ トップへ"><div class="logo" role="img" aria-label="Amazing Jam♪"></div></a>
     <div class="links" id="navLinks">
-      <a href="#news">お知らせ</a><a href="#schedule">練習日程</a><a href="#about">私たちについて</a><a href="#report">活動報告</a><a href="#info">活動案内</a><a href="#join">見学・体験</a><a href="#fee">団費</a><a href="#contact">お問い合わせ</a>
+      <a href="#news">お知らせ</a><a href="#schedule">練習日程</a><a href="#about">私たちについて</a><a href="#report">活動記録</a><a href="#info">活動案内</a><a href="#join">見学・体験</a><a href="#fee">団費</a><a href="#contact">お問い合わせ</a>
     </div>
     <a class="insta navig" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg></a>
     <button class="btn ghost mem" id="memBtn" type="button">団員メニュー</button>
@@ -276,9 +276,9 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 
 <section id="report">
   <div class="wrap">
-    <h2>活動報告</h2>
-    <div class="news" id="rList"><p class="empty">活動報告はまだありません。</p></div>
-    <button class="btn ghost" type="button" id="rMore" hidden>過去の活動報告を見る</button>
+    <h2>活動記録</h2>
+    <div class="news" id="rList"><p class="empty">活動記録はまだありません。</p></div>
+    <button class="btn ghost" type="button" id="rMore" hidden>過去の活動記録を見る</button>
   </div>
 </section>
 
@@ -591,7 +591,7 @@ nav .links a:hover{background:var(--yel);transform:rotate(-3deg)}
 /* お知らせ */
 #news{background:var(--sky)}
 #report{background:var(--lilac)}
-/* 活動報告の更新を知らせる帯（お知らせの上に自動で出る） */
+/* 活動記録の更新を知らせる帯（お知らせの上に自動で出る） */
 .rnew{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;width:100%;max-width:860px;margin:0 0 14px;padding:12px 20px;text-align:left;background:#ece5ff;color:var(--ink);border:var(--bd);border-radius:20px;box-shadow:var(--sh);font-size:15px;font-weight:700;line-height:1.5}
 .rnew[hidden]{display:none}
 .news .rnew{margin:0}
@@ -805,7 +805,7 @@ footer .copy span{font-size:15px;font-weight:700}
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="s" aria-selected="true">練習日程</button>
       <button type="button" role="tab" data-tab="n" aria-selected="false">お知らせ</button>
-      <button type="button" role="tab" data-tab="r" aria-selected="false">活動報告</button>
+      <button type="button" role="tab" data-tab="r" aria-selected="false">活動記録</button>
       <button type="button" role="tab" data-tab="p" aria-selected="false">パート人数</button>
       <button type="button" role="tab" data-tab="c" aria-selected="false">設定</button>
     </div>
@@ -881,7 +881,7 @@ footer .copy span{font-size:15px;font-weight:700}
         <div class="acts"><button class="btn pk" type="submit">暗証番号を変更</button></div>
       </form>
       <div class="fmh" style="margin-top:20px">バックアップ</div>
-      <p class="ehint">日程・お知らせ・活動報告をファイルに書き出したり、書き出したファイルから読み込んだりできます。</p>
+      <p class="ehint">日程・お知らせ・活動記録をファイルに書き出したり、書き出したファイルから読み込んだりできます。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn ghost" type="button" id="bkOut">ファイルに書き出す</button>
         <button class="btn ghost" type="button" id="bkInBtn">ファイルから読み込む</button>
@@ -1055,16 +1055,16 @@ $('calPrev').addEventListener('click',()=>shift(-1));
 $('calNext').addEventListener('click',()=>shift(1));
 $('calToday').addEventListener('click',()=>{view={y:now0.getFullYear(),m:now0.getMonth()};sel=today();renderSchedule()});
 
-/* お知らせと活動報告は同じ news に保存し、活動報告は ID の先頭を「rep」にして見分ける */
+/* お知らせと活動記録は同じ news に保存し、活動記録は ID の先頭を「rep」にして見分ける */
 const isRep=n=>String(n.id).startsWith('rep');
 const niHtml=(n,l)=>{const d=parse(n.date);return `<article class="ni"><time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:''}${phHtml(n.photos,l)}</div></article>`};
-/* 活動報告を追加・更新すると、お知らせに案内を出す。
+/* 活動記録を追加・更新すると、お知らせに案内を出す。
    いちばん新しい1件は14日間お知らせの上に、それ以外は「過去のお知らせ」に日付順で並べる。
-   日付は活動した日。案内は活動報告から毎回作るので、活動報告を削除すると案内も消える */
+   日付は活動した日。案内は活動記録から毎回作るので、活動記録を削除すると案内も消える */
 const RDAYS=14;
 const repAt=r=>r.updated||parse(r.date).getTime();
 const newRep=()=>reps.filter(r=>Date.now()-repAt(r)<RDAYS*864e5).sort((a,b)=>repAt(b)-repAt(a))[0];
-const repIn=r=>{const d=parse(r.date);return `<time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><span class="rt">活動報告を更新しました！「${esc(r.title)}」</span><span class="go">見る →</span>`};
+const repIn=r=>{const d=parse(r.date);return `<time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><span class="rt">活動記録を更新しました！「${esc(r.title)}」</span><span class="go">見る →</span>`};
 function renderNews(){
   const draw=(k,html,first,all,name,none)=>{
     const b=$(k+'More');b.hidden=html.length<=first.length;
@@ -1078,8 +1078,8 @@ function renderNews(){
     .sort((a,b)=>b[0].localeCompare(a[0])).map(x=>x[1]);
   draw('n',mix,nh.slice(0,1),nAll,'お知らせ','現在お知らせはありません。');
   $('nList').hidden=!!r&&!news.length&&!(nAll&&mix.length);
-  const rh=reps.map(n=>niHtml(n,'活動報告'));
-  draw('r',rh,rh.slice(0,1),rAll,'活動報告','活動報告はまだありません。');
+  const rh=reps.map(n=>niHtml(n,'活動記録'));
+  draw('r',rh,rh.slice(0,1),rAll,'活動記録','活動記録はまだありません。');
 }
 /* ---- お知らせの写真 ----
    画像は <img> ではなく背景として表示し、上に透明な板を重ねています。
@@ -1275,8 +1275,8 @@ $('bulkBtn').addEventListener('click',async()=>{
 });
 
 let nEditing=null;
-/* お知らせと活動報告は同じ入力欄を使う。切り替えるときは、書きかけをそれぞれ覚えておく */
-const nName=()=>nMode==='r'?'活動報告':'お知らせ',nDraft={};
+/* お知らせと活動記録は同じ入力欄を使う。切り替えるときは、書きかけをそれぞれ覚えておく */
+const nName=()=>nMode==='r'?'活動記録':'お知らせ',nDraft={};
 function nHead(){document.querySelectorAll('.ntq [data-for]').forEach(b=>b.hidden=b.dataset.for!==nMode);$('nFormH').textContent=nName()+(nEditing?'を編集':'を書く')}
 function setMode(m){
   if($('nPhAdd').disabled||$('nSave').disabled){toast('写真の準備や保存が終わるまでお待ちください');return false}
@@ -1326,16 +1326,28 @@ const ST=[['onpu','まる音符'],['smile','にこちゃん'],['star','星'],['h
 let pIdx=-1,pImg=null,pOps=[],pCur=null,pTool='m',pColor=PC[0],pStamp='smile',pKind='sq',pOff=[0,0],pRaf=0,pMos={},pV={z:1,x:0,y:0},pTch=new Map(),pPin=null,pNew=false,pOrig=null,pCrop=null,pAsp='43';
 const RND=['onpu','smile']; /* 「大きな丸に♪のはた」の形にするスタンプ */
 /* ロゴスタンプ用：HPのロゴを白と紺で用意しておく */
-const LG={};[['w','#ffffff'],['i','#1e2656']].forEach(([k,c])=>loadLogo(c).then(v=>{LG[k]=v;if(!$('phOv').hidden&&pImg){phDraw();phUI()}}));
+/* iPhoneは、写真を選ぶ間などに裏のcanvasの中身を消すことがあるので、canvasではなく画像にして持っておく */
+const LG={},LGC={w:'#ffffff',i:'#1e2656'},LGW={};
+function logoImg(k){
+  if(LG[k]||LGW[k])return;LGW[k]=true;
+  loadLogo(LGC[k]).then(v=>new Promise(r=>{
+    if(!v)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=v.toDataURL('image/png');v.width=v.height=0;
+  })).catch(()=>null).then(im=>{LGW[k]=false;if(!im)return;LG[k]=im;if(!$('phOv').hidden&&pImg){phDraw();phUI()}});
+}
+logoImg('w');logoImg('i');
 function box(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 /* スタンプを1つ描く（中心 a,b・大きさ r・色 c） */
 function stamp(x,k,a,b,r,c){
   const ink='#1e2656',fg=c===ink||((k==='smile'||k==='note')&&c==='#9152d6')?'#fff':ink,base=RND.includes(k);
   x.save();x.translate(a,b);x.scale(r,r);x.lineWidth=.08;x.lineJoin=x.lineCap='round';x.strokeStyle=ink;x.fillStyle=c;x.beginPath();
   if(k==='logo'){
-    const lg=['#ffd23f','#4fd1b0','#ffffff'].includes(c)?LG.i:LG.w;
+    const lk=['#ffd23f','#4fd1b0','#ffffff'].includes(c)?'i':'w',lg=LG[lk];
     box(x,-1.75,-.6,3.5,1.2,.6);x.fill();x.stroke();
-    if(lg){const w=2.9,h=w*lg.height/lg.width;x.imageSmoothingQuality='high';x.drawImage(lg,-w/2,-h/2,w,h)}
+    if(lg){const z=2.9/lg.naturalWidth;x.imageSmoothingQuality='high';x.scale(z,z);x.drawImage(lg,-lg.naturalWidth/2,-lg.naturalHeight/2)}
+    else{ /* ロゴの画像が使えないときは、文字で書く */
+      if(!LGW[lk])logoImg(lk);
+      x.scale(.01,.01);x.fillStyle=LGC[lk];x.font='italic 700 46px "Zen Maru Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Amazing Jam♪',0,2,290);
+    }
     x.restore();return;
   }
   if(k==='jam'){
@@ -1618,14 +1630,14 @@ $('bkIn').addEventListener('change',async()=>{
   const N=(d.news||[]).filter(n=>n&&/^\d{4}-\d{2}-\d{2}$/.test(n.date)&&n.title);
   const P=(Array.isArray(d.parts)?d.parts:[]).filter(p=>p&&p.name).slice(0,30).map(p=>({name:String(p.name).slice(0,20),count:Math.min(99,Math.max(0,parseInt(p.count,10)||0))}));
   if(!S.length&&!N.length&&!P.length){toast('読み込めるデータがありませんでした');return}
-  if(!confirm(`日程 ${S.length}件・お知らせと活動報告 ${N.length}件${P.length?'・パート人数':''} を読み込みます。同じデータがある場合は上書きします。よろしいですか？`))return;
+  if(!confirm(`日程 ${S.length}件・お知らせと活動記録 ${N.length}件${P.length?'・パート人数':''} を読み込みます。同じデータがある場合は上書きします。よろしいですか？`))return;
   const str=(v,n)=>String(v??'').slice(0,n);
   try{
     const b=db.batch();
     S.forEach(s=>b.set(db.doc('schedule/'+(s.id||newId('s'))),{date:s.date,kind:s.kind,start:str(s.start,5),end:str(s.end,5),place:str(s.place,60),room:str(s.room,40),note:str(s.note,120),updated:Date.now()}));
     N.forEach(n=>b.set(db.doc('news/'+(n.id||newId('n'))),{date:n.date,title:str(n.title,60),body:str(n.body,600),photos:(Array.isArray(n.photos)?n.photos:[]).filter(okPh).slice(0,3),updated:Date.now()}));
     if(P.length)b.set(db.doc('config/parts'),{list:P,updated:Date.now()});
-    await b.commit();ok(`日程 ${S.length}件・お知らせと活動報告 ${N.length}件 を読み込みました`);
+    await b.commit();ok(`日程 ${S.length}件・お知らせと活動記録 ${N.length}件 を読み込みました`);
   }catch(err){fail(err)}
 });
 
@@ -1634,7 +1646,7 @@ $('bkIn').addEventListener('change',async()=>{
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function fit(c,t,w){t=String(t||'');if(c.measureText(t).width<=w)return t;while(t&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
 function loadLogo(color){return new Promise(res=>{
-  const m=getComputedStyle(document.documentElement).getPropertyValue('--logo').match(/url\(["']?(data:[^"')]+)/);
+  const lr=/url\(["']?(data:[^"')]+)/,m=getComputedStyle(document.documentElement).getPropertyValue('--logo').match(lr)||[...document.querySelectorAll('style')].map(e=>(e.textContent.split('--logo:')[1]||'').match(lr)).find(Boolean);
   if(!m)return res(null);const im=new Image();im.onload=()=>{const k=document.createElement('canvas');k.width=im.width;k.height=im.height;const x=k.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,k.width,k.height);res(k)};im.onerror=()=>res(null);im.src=m[1]})}
 /* HPのカレンダーと同じポップなデザインで描く */
 const IC={ink:'#1e2656',mute:'#4f577f',pink:'#f0646a',yel:'#ffd23f',mint:'#4fd1b0',sky:'#6fb2ff',sat:'#2f6fe0',bg:'#fff8ec'};
