@@ -1330,7 +1330,7 @@ const LG={};[['w','#ffffff'],['i','#1e2656']].forEach(([k,c])=>loadLogo(c).then(
 function box(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 /* スタンプを1つ描く（中心 a,b・大きさ r・色 c） */
 function stamp(x,k,a,b,r,c){
-  const ink='#1e2656',fg=c===ink||(k==='smile'&&c==='#9152d6')?'#fff':ink,base=RND.includes(k);
+  const ink='#1e2656',fg=c===ink||((k==='smile'||k==='note')&&c==='#9152d6')?'#fff':ink,base=RND.includes(k);
   x.save();x.translate(a,b);x.scale(r,r);x.lineWidth=.08;x.lineJoin=x.lineCap='round';x.strokeStyle=ink;x.fillStyle=c;x.beginPath();
   if(k==='logo'){
     const lg=['#ffd23f','#4fd1b0','#ffffff'].includes(c)?LG.i:LG.w;
