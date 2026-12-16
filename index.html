@@ -155,6 +155,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 <section id="news">
   <div class="wrap">
     <h2>お知らせ</h2>
+    <button class="rnew" type="button" id="rNew" hidden></button>
     <div class="news" id="nList"><p class="empty">現在お知らせはありません。</p></div>
     <button class="btn ghost" type="button" id="nMore" hidden>過去のお知らせを見る</button>  </div>
 </section>
@@ -186,6 +187,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 
 <style>
 #news{background:var(--blue)}
+.news[hidden]{display:none!important}
 .news{display:grid;gap:10px;max-width:860px}
 .ni{background:var(--card);border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
 .ni time{font-weight:700;color:var(--pink)}
@@ -205,7 +207,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .nimg,.nimgs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 .ntq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:700;margin-top:-2px}
 .ntq button{min-height:38px;padding:4px 14px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:14px;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
-.ntq button:active{transform:translate(2px,2px);box-shadow:none}
+.ntq span{flex:0 0 100%}.ntq button[hidden]{display:none}.ntq button:active{transform:translate(2px,2px);box-shadow:none}
 .nph{display:grid;gap:8px}.nphl{font-size:13px;font-weight:700}
 .nph .btn{justify-self:start}
 .nphm{font-size:13px;line-height:1.6;margin:0;overflow-wrap:anywhere}.nphm:empty{display:none}
@@ -589,6 +591,12 @@ nav .links a:hover{background:var(--yel);transform:rotate(-3deg)}
 /* お知らせ */
 #news{background:var(--sky)}
 #report{background:var(--lilac)}
+/* 活動報告の更新を知らせる帯（お知らせの上に自動で出る） */
+.rnew{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;width:100%;max-width:860px;margin:0 0 14px;padding:12px 20px;text-align:left;background:#ece5ff;color:var(--ink);border:var(--bd);border-radius:20px;box-shadow:var(--sh);font-size:15px;font-weight:700;line-height:1.5}
+.rnew[hidden]{display:none}
+.rnew time{background:var(--yel);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:14px}
+.rnew .rt{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.rnew .go{color:var(--ink);border-bottom:2px solid var(--pink)}
 .ni{border:var(--bd);box-shadow:var(--sh);border-radius:20px}.ni time{display:inline-block;align-self:start;justify-self:start;background:var(--yel);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:14px}
 
 /* 私たちについて */
@@ -839,7 +847,7 @@ footer .copy span{font-size:15px;font-weight:700}
         <div class="full fmh" id="nFormH">お知らせを書く</div>
         <label>日付<input type="date" id="nDate" required></label>
         <label>タイトル<input type="text" id="nTitle" maxlength="60" required></label>
-        <div class="full ntq"><span>よく使うタイトル：</span><button type="button" data-nt="出演情報！">出演情報！</button><button type="button" data-nt="演奏しました！">演奏しました！</button></div>
+        <div class="full ntq"><span>よく使うタイトル：</span><button type="button" data-nt="出演情報！" data-for="n">出演情報！</button><button type="button" data-nt="演奏しました！" data-for="r" hidden>演奏しました！</button><button type="button" data-nt="アメジャムびより🎺" data-for="r" hidden>アメジャムびより🎺</button><button type="button" data-nt="アメジャムタイム☕" data-for="r" hidden>アメジャムタイム☕</button></div>
         <label class="full">本文<textarea id="nBody" maxlength="600"></textarea></label>
         <div class="full nph">
           <span class="nphl">写真（3枚まで・「加工」でモザイクやスタンプをつけられます）</span>
@@ -1042,13 +1050,19 @@ $('calToday').addEventListener('click',()=>{view={y:now0.getFullYear(),m:now0.ge
 /* お知らせと活動報告は同じ news に保存し、活動報告は ID の先頭を「rep」にして見分ける */
 const isRep=n=>String(n.id).startsWith('rep');
 const niHtml=(n,l)=>{const d=parse(n.date);return `<article class="ni"><time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:''}${phHtml(n.photos,l)}</div></article>`};
+/* 活動報告を追加・更新すると、14日間お知らせに案内を出す（いちばん新しく更新した1件だけ） */
+const RDAYS=14;
+const newRep=()=>reps.filter(r=>r.updated&&Date.now()-r.updated<RDAYS*864e5).sort((a,b)=>b.updated-a.updated)[0];
 function renderNews(){
   const draw=(k,list,all,name,none)=>{
     const NN=1,b=$(k+'More');b.hidden=list.length<=NN;
     b.textContent=all?'閉じる':`過去の${name}を見る`;b.setAttribute('aria-expanded',all);
     $(k+'List').innerHTML=list.length?(all?list:list.slice(0,NN)).map(n=>niHtml(n,name)).join(''):`<p class="empty">${none}</p>`;
   };
+  const r=newRep(),rn=$('rNew');rn.hidden=!r;
+  if(r){const d=new Date(r.updated);rn.innerHTML=`<time>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</time><span class="rt">活動報告を更新しました！「${esc(r.title)}」</span><span class="go">見る →</span>`}
   draw('n',news,nAll,'お知らせ','現在お知らせはありません。');
+  $('nList').hidden=!!r&&!news.length;
   draw('r',reps,rAll,'活動報告','活動報告はまだありません。');
 }
 /* ---- お知らせの写真 ----
@@ -1062,6 +1076,11 @@ function phHtml(list,name){
 ['contextmenu','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.nimgs'))e.preventDefault()}));
 
 $('nMore').addEventListener('click',()=>{nAll=!nAll;renderNews();if(!nAll)$('news').scrollIntoView({block:'start'})});
+$('rNew').addEventListener('click',()=>{
+  const r=newRep();if(!r)return;const i=reps.indexOf(r);
+  if(i>0&&!rAll){rAll=true;renderNews()}
+  (i>0?$('rList').children[i]:$('report')).scrollIntoView({block:i>0?'center':'start',behavior:'smooth'});
+});
 $('rMore').addEventListener('click',()=>{rAll=!rAll;renderNews();if(!rAll)$('report').scrollIntoView({block:'start'})});
 
 /* ---- DB ---- */
@@ -1241,7 +1260,7 @@ $('bulkBtn').addEventListener('click',async()=>{
 let nEditing=null;
 /* お知らせと活動報告は同じ入力欄を使う。切り替えるときは、書きかけをそれぞれ覚えておく */
 const nName=()=>nMode==='r'?'活動報告':'お知らせ',nDraft={};
-function nHead(){$('nFormH').textContent=nName()+(nEditing?'を編集':'を書く')}
+function nHead(){document.querySelectorAll('.ntq [data-for]').forEach(b=>b.hidden=b.dataset.for!==nMode);$('nFormH').textContent=nName()+(nEditing?'を編集':'を書く')}
 function setMode(m){
   if($('nPhAdd').disabled||$('nSave').disabled){toast('写真の準備や保存が終わるまでお待ちください');return false}
   nDraft[nMode]={id:nEditing,d:$('nDate').value,t:$('nTitle').value,b:$('nBody').value,p:nPh};
