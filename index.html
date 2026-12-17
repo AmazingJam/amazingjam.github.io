@@ -942,7 +942,6 @@ footer .copy span{font-size:15px;font-weight:700}
       <button type="button" data-wb="n" aria-pressed="false">ふつう</button>
       <label>濃さ<input type="range" id="phWmA" min="10" max="90" step="5" value="45"><output id="phWmAV" for="phWmA">45%</output></label>
       <label>ロゴの大きさ<input type="range" id="phWmS" min="14" max="50" step="1" value="22"></label>
-      <label>列の間隔<input type="range" id="phWmG" min="80" max="260" step="5" value="115"></label>
     </div>
     <div class="ptl" id="phCrp" hidden>
       <span>形</span>
@@ -1352,11 +1351,11 @@ function logoImg(k){
 }
 logoImg('w');logoImg('i');logoImg('p');
 /* 透かし：ロゴを斜めに並べて、写真全体にうすく重ねる
-   c：色（r はレインボー） m：乗算 g：列の間隔 a：濃さ s：ロゴの幅 j：写真ごとに少し変える位置と角度 */
+   c：色（r はレインボー） m：乗算 a：濃さ s：ロゴの幅 j：写真ごとに少し変える位置と角度 */
 let pWc='r',pWb='m',wmCv=null;
-const wmOp=()=>pOps.find(o=>o.t==='w'),wmSet=o=>Object.assign(o,{c:pWc,m:pWb==='m',g:$('phWmG').value/100,a:$('phWmA').value/100,s:+$('phWmS').value/100});
+const wmOp=()=>pOps.find(o=>o.t==='w'),wmSet=o=>Object.assign(o,{c:pWc,m:pWb==='m',a:$('phWmA').value/100,s:+$('phWmS').value/100});
 function wmDraw(X,W,H,o){
-  const k=o.c==='r'?'w':o.c,lg=LG[k],D=Math.max(W,H),w=D*o.s,h=w*(lg?lg.naturalHeight/lg.naturalWidth:.24),gx=w*1.22,gy=h*o.g,R=Math.hypot(W,H)/2;
+  const k=o.c==='r'?'w':o.c,lg=LG[k],D=Math.max(W,H),w=D*o.s,h=w*(lg?lg.naturalHeight/lg.naturalWidth:.24),gx=w*1.22,gy=h*1.5,R=Math.hypot(W,H)/2;
   if(!lg)logoImg(k);
   const cv=wmCv=wmCv||document.createElement('canvas');cv.width=W;cv.height=H; /* 一度べつの紙に描いてから重ねる */
   const x=cv.getContext('2d');
@@ -1450,14 +1449,14 @@ function mosaic(k,b){
 }
 function phDraw(clean){
   const cv=$('phCv'),x=cv.getContext('2d');x.drawImage(pImg,0,0);
-  /* スタンプの下が透けて見えないよう、モザイク→スタンプの順に描く */
+  /* 重なる順番は、つけた順に関係なく、下から モザイク→透かし→スタンプ */
   pOps.filter(o=>o.t==='m').forEach(o=>{
     x.strokeStyle=x.createPattern(mosaic(o.k,o.b),'no-repeat');
     x.lineWidth=o.r*2;x.lineCap=x.lineJoin='round';x.beginPath();
     o.p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(o.p.length===1)x.lineTo(o.p[0][0]+.01,o.p[0][1]);x.stroke();
   });
-  pOps.filter(o=>o.t==='d').forEach(o=>stamp(x,o.k,o.p[0],o.p[1],o.r,o.c));
   const wm=wmOp();if(wm)wmDraw(x,cv.width,cv.height,wm);
+  pOps.filter(o=>o.t==='d').forEach(o=>stamp(x,o.k,o.p[0],o.p[1],o.r,o.c));
   if(pTool==='c'&&pCrop&&clean!==true)cropDraw(x,cv);
 }
 /* ---- トリミング ---- */
@@ -1574,7 +1573,7 @@ $('phWm').addEventListener('click',e=>{
   if(c||b){if(o)wmSet(o)}else if(o)pOps=pOps.filter(q=>q!==o);else pOps.push(wmSet({t:'w',j:[Math.random(),Math.random(),Math.random()]}));
   phDraw();phUI();
 });
-['phWmA','phWmS','phWmG'].forEach(i=>$(i).addEventListener('input',()=>{$('phWmAV').textContent=$('phWmA').value+'%';const o=wmOp();if(!o)return;wmSet(o);if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})}));
+['phWmA','phWmS'].forEach(i=>$(i).addEventListener('input',()=>{$('phWmAV').textContent=$('phWmA').value+'%';const o=wmOp();if(!o)return;wmSet(o);if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})}));
 $('phPow').addEventListener('input',()=>{$('phPowV').textContent=$('phPow').value+'%'});
 $('phUndo').addEventListener('click',()=>{const o=pOps.pop();if(o&&o.t==='cut'){pOps=o.prev.ops;phSet(o.prev.img);phView(1,0,0)}phDraw();phUI()});
 $('phClear').addEventListener('click',()=>{pOps=[];phSet(pOrig);phView(1,0,0);phDraw();phUI()});
