@@ -239,7 +239,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .pcol{display:flex;gap:8px}.pcol[hidden]{display:none}
 .ptl[hidden]{display:none}
 .ptl output{min-width:3.2em;text-align:right}
-.pcol{flex-wrap:wrap}
+.pcol{flex-wrap:wrap}.pbr{flex:0 0 100%;height:0}
 .pcol button{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);padding:0}
 .pstp button{width:44px;height:44px;border-radius:12px;background:#fff center/30px no-repeat}
 .pcol button[aria-pressed=true]{outline:3px solid var(--pink);outline-offset:2px}
@@ -851,7 +851,7 @@ footer .copy span{font-size:15px;font-weight:700}
         <div class="full ntq"><span>よく使うタイトル：</span><button type="button" data-nt="出演情報！" data-for="n">出演情報！</button><button type="button" data-nt="演奏しました！" data-for="r" hidden>演奏しました！</button><button type="button" data-nt="アメジャムびより🎺" data-for="r" hidden>アメジャムびより🎺</button><button type="button" data-nt="アメジャムタイム☕" data-for="r" hidden>アメジャムタイム☕</button></div>
         <label class="full">本文<textarea id="nBody" maxlength="600"></textarea></label>
         <div class="full nph">
-          <span class="nphl">写真（3枚まで・「加工」でトリミング・モザイク・スタンプができます）</span>
+          <span class="nphl">写真（3枚まで・「加工」でトリミング・モザイク・スタンプ・透かしができます）</span>
           <div class="nphs" id="nPhotos"></div>
           <button class="btn ghost" type="button" id="nPhAdd">📷 写真を追加</button>
           <input type="file" id="nPhIn" accept="image/*" multiple hidden>
@@ -927,6 +927,22 @@ footer .copy span{font-size:15px;font-weight:700}
       <button type="button" data-pt="m" aria-pressed="true">▦ モザイク</button>
       <button type="button" data-pt="d" aria-pressed="false">★ スタンプ</button>
       <button type="button" data-pt="c" aria-pressed="false">✂ トリミング</button>
+      <button type="button" data-pt="w" aria-pressed="false">♪ 透かし</button>
+    </div>
+    <div class="ptl" id="phWm" hidden>
+      <button class="btn ghost" type="button" id="phWmB" style="flex:0 0 100%">♪ 透かしを入れる</button>
+      <span>色</span>
+      <button type="button" data-wc="r" aria-pressed="true">レインボー</button>
+      <button type="button" data-wc="w" aria-pressed="false">白</button>
+      <button type="button" data-wc="i" aria-pressed="false">紺</button>
+      <button type="button" data-wc="p" aria-pressed="false">ピンク</button>
+      <i class="pbr"></i>
+      <span>重ね方</span>
+      <button type="button" data-wb="m" aria-pressed="true">乗算</button>
+      <button type="button" data-wb="n" aria-pressed="false">ふつう</button>
+      <button type="button" id="phWmL" aria-pressed="true">小さいロゴも</button>
+      <label>濃さ<input type="range" id="phWmA" min="10" max="90" step="5" value="45"><output id="phWmAV" for="phWmA">45%</output></label>
+      <label>ロゴの大きさ<input type="range" id="phWmS" min="14" max="50" step="1" value="22"></label>
     </div>
     <div class="ptl" id="phCrp" hidden>
       <span>形</span>
@@ -1023,7 +1039,7 @@ function cellsHtml(y,m,by,selD){
 function renderSchedule(){
   $('sNote').textContent=dbState==='loading'?'練習日程を読み込んでいます…':useDb()?'日付を押すと、その日の詳しい予定が見られます。':'定例の練習日（目安）を表示しています。日程が変わる場合がありますので、見学の際はメールでご確認ください。';
   const ups=upcoming();
-  if(!sel)sel=(ups.find(s=>s.kind!=='off')||{}).date||today();
+  if(!sel)sel=today(); /* 開いたときは今日を選んでおく */
   const {y,m}=view,ev=monthEvents(y,m),by={};
   ev.forEach(s=>(by[s.date]=by[s.date]||[]).push(s));
   const EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1327,14 +1343,40 @@ let pIdx=-1,pImg=null,pOps=[],pCur=null,pTool='m',pColor=PC[0],pStamp='smile',pK
 const RND=['onpu','smile']; /* 「大きな丸に♪のはた」の形にするスタンプ */
 /* ロゴスタンプ用：HPのロゴを白と紺で用意しておく */
 /* iPhoneは、写真を選ぶ間などに裏のcanvasの中身を消すことがあるので、canvasではなく画像にして持っておく */
-const LG={},LGC={w:'#ffffff',i:'#1e2656'},LGW={};
+const LG={},LGC={w:'#ffffff',i:'#1e2656',p:'#f0646a'},LGW={};
 function logoImg(k){
   if(LG[k]||LGW[k])return;LGW[k]=true;
   loadLogo(LGC[k]).then(v=>new Promise(r=>{
     if(!v)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=v.toDataURL('image/png');v.width=v.height=0;
   })).catch(()=>null).then(im=>{LGW[k]=false;if(!im)return;LG[k]=im;if(!$('phOv').hidden&&pImg){phDraw();phUI()}});
 }
-logoImg('w');logoImg('i');
+logoImg('w');logoImg('i');logoImg('p');
+/* 透かし：ロゴを斜めに並べて、写真全体にうすく重ねる
+   c：色（r はレインボー） m：乗算 l：間に小さいロゴの列も入れる a：濃さ s：ロゴの幅 j：写真ごとに少し変える位置と角度 */
+let pWc='r',pWb='m',pWl=true,wmCv=null;
+const wmOp=()=>pOps.find(o=>o.t==='w'),wmSet=o=>Object.assign(o,{c:pWc,m:pWb==='m',l:pWl,a:$('phWmA').value/100,s:+$('phWmS').value/100});
+function wmDraw(X,W,H,o){
+  const k=o.c==='r'?'w':o.c,lg=LG[k],D=Math.max(W,H),w=D*o.s,h=w*(lg?lg.naturalHeight/lg.naturalWidth:.24),gx=w*1.22,gy=h*2.5,R=Math.hypot(W,H)/2;
+  if(!lg)logoImg(k);
+  const cv=wmCv=wmCv||document.createElement('canvas');cv.width=W;cv.height=H; /* 一度べつの紙に描いてから重ねる */
+  const x=cv.getContext('2d');
+  x.save();x.imageSmoothingQuality='high';x.translate(W/2,H/2);x.rotate(-Math.PI/6+(o.j[2]-.5)*.1);
+  x.fillStyle=LGC[k];x.textAlign='center';x.textBaseline='middle';
+  const n=Math.ceil(R/gy)+2,row=(b,q,f)=>{ /* b：列の位置 q：ロゴの大きさの割合 f：横のずれ */
+    const g=gx*q,m=Math.ceil(R/g)+2;x.font=`italic 700 ${w*q*.155}px "Zen Maru Gothic",sans-serif`;
+    for(let i=-m;i<=m;i++){const a=(i+f)*g;if(lg)x.drawImage(lg,a-w*q/2,b-h*q/2,w*q,h*q);else x.fillText('Amazing Jam♪',a,b,w*q)}
+  };
+  for(let j=-n;j<=n;j++){
+    const b=(j+o.j[1])*gy;
+    row(b,1,o.j[0]+(j%2?.5:0));if(o.l)row(b+gy/2,.5,o.j[0]+(j%2?.25:.75));
+  }
+  x.restore();
+  if(o.c==='r'){ /* ロゴのところだけ、虹色に染める */
+    const g=x.createLinearGradient(0,0,W,H);for(let i=0;i<=24;i++)g.addColorStop(i/24,`hsl(${i*45%360},95%,52%)`);
+    x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
+  }
+  X.save();X.globalAlpha=o.a;if(o.m)X.globalCompositeOperation='multiply';X.drawImage(cv,0,0);X.restore();
+}
 function box(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 /* スタンプを1つ描く（中心 a,b・大きさ r・色 c） */
 function stamp(x,k,a,b,r,c){
@@ -1387,11 +1429,11 @@ $('phCol').innerHTML=PC.map((c,i)=>`<button type="button" data-pc="${c}" style="
 $('phSt').innerHTML=ST.map(([k,n])=>`<button type="button" data-ps="${k}" aria-label="${n}のスタンプ"></button>`).join('');
 function phUI(){
   const on=(a,v)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-'+a)===v));
-  on('pt',pTool);on('pc',pColor);on('ps',pStamp);on('mk',pKind);on('ca',pAsp);
+  on('pt',pTool);on('pc',pColor);on('ps',pStamp);on('mk',pKind);on('ca',pAsp);on('wc',pWc);on('wb',pWb);$('phWmL').setAttribute('aria-pressed',pWl);
   document.querySelectorAll('[data-ps]').forEach(b=>{const k=document.createElement('canvas');k.width=k.height=72;b.dataset.ps==='logo'?stamp(k.getContext('2d'),'logo',36,36,19,pColor):RND.includes(b.dataset.ps)?stamp(k.getContext('2d'),b.dataset.ps,29,41,26,pColor):stamp(k.getContext('2d'),b.dataset.ps,36,36,29,pColor);b.style.backgroundImage=`url(${k.toDataURL()})`});
-  $('phMoz').hidden=pTool!=='m';$('phStp').hidden=pTool!=='d';$('phCrp').hidden=pTool!=='c';$('phSzR').hidden=pTool==='c';$('phPowV').textContent=$('phPow').value+'%';
+  $('phMoz').hidden=pTool!=='m';$('phStp').hidden=pTool!=='d';$('phCrp').hidden=pTool!=='c';$('phWm').hidden=pTool!=='w';$('phSzR').hidden=pTool==='c'||pTool==='w';$('phWmAV').textContent=$('phWmA').value+'%';$('phWmB').textContent=wmOp()?'× 透かしを外す':'♪ 透かしを入れる';$('phPowV').textContent=$('phPow').value+'%';
   $('phUndo').disabled=$('phClear').disabled=!pOps.length;
-  $('phHint').textContent=pTool==='c'?'枠の角を動かして大きさを、枠の中を動かして位置を決めてください。HPでは写真が4:3の形で表示されます。':pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
+  $('phHint').textContent=pTool==='w'?(pWb==='m'?'「乗算」は写真になじみますが、暗いところでは見えにくくなります。暗い写真は「ふつう」がおすすめです。':'「ふつう」は、暗い写真でも明るい写真でも見えます。')+'入れたあとでも変えられます。':pTool==='c'?'枠の角を動かして大きさを、枠の中を動かして位置を決めてください。HPでは写真が4:3の形で表示されます。':pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
 }
 /* 写真全体にモザイクをかけた画像を作り、なぞった所にだけ塗る（k：種類 b：粗さ） */
 function mosaic(k,b){
@@ -1416,6 +1458,7 @@ function phDraw(clean){
     o.p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(o.p.length===1)x.lineTo(o.p[0][0]+.01,o.p[0][1]);x.stroke();
   });
   pOps.filter(o=>o.t==='d').forEach(o=>stamp(x,o.k,o.p[0],o.p[1],o.r,o.c));
+  const wm=wmOp();if(wm)wmDraw(x,cv.width,cv.height,wm);
   if(pTool==='c'&&pCrop&&clean!==true)cropDraw(x,cv);
 }
 /* ---- トリミング ---- */
@@ -1504,6 +1547,7 @@ phBox.addEventListener('pointerdown',e=>{
   try{phBox.setPointerCapture(e.pointerId)}catch(_){}
   const M=Math.max($('phCv').width,$('phCv').height),r=M*$('phSize').value/100/pV.z,p=phPos(e);pOff=[0,0];pNew=false;
   if(pTool==='c'){pCur=pTch.size>1?null:cropStart(p);return}
+  if(pTool==='w'){pCur=null;return}
   const hit=pTool==='d'&&[...pOps].reverse().find(o=>{if(o.t!=='d')return false;const a=Math.abs(o.p[0]-p[0]),b=Math.abs(o.p[1]-p[1]);return o.k==='logo'?a<o.r*1.7&&b<o.r*.6:Math.hypot(a,b)<o.r*.75});
   if(hit){pCur=hit;pOff=[hit.p[0]-p[0],hit.p[1]-p[1]];return}
   pCur=pTool==='m'?{t:'m',k:pKind,b:Math.max(10,Math.round(M*(.006+.054*$('phPow').value/100))),r,p:[p]}:{t:'d',k:pStamp,r,c:pColor,p};
@@ -1525,6 +1569,14 @@ $('phOv').addEventListener('click',e=>{
   if(t&&t.dataset.pt!==pTool||ca){if(t)pTool=t.dataset.pt;if(ca)pAsp=ca.dataset.ca;pCrop=null;if(pTool==='c')cropReset();phDraw();phUI()}
   if(c)pColor=c.dataset.pc;if(k)pKind=k.dataset.mk;if(st)pStamp=st.dataset.ps;if(t||c||k||st)phUI();
 });
+$('phWm').addEventListener('click',e=>{
+  const c=e.target.closest('[data-wc]'),b=e.target.closest('[data-wb]'),l=e.target.closest('#phWmL'),o=wmOp();
+  /* 白の乗算は何も見えないので、組み合わせにならないようにする */
+  if(c){pWc=c.dataset.wc;if(pWc==='w')pWb='n'}else if(b){pWb=b.dataset.wb;if(pWb==='m'&&pWc==='w')pWc='r'}else if(l)pWl=!pWl;else if(!e.target.closest('#phWmB'))return;
+  if(c||b||l){if(o)wmSet(o)}else if(o)pOps=pOps.filter(q=>q!==o);else pOps.push(wmSet({t:'w',j:[Math.random(),Math.random(),Math.random()]}));
+  phDraw();phUI();
+});
+['phWmA','phWmS'].forEach(i=>$(i).addEventListener('input',()=>{$('phWmAV').textContent=$('phWmA').value+'%';const o=wmOp();if(!o)return;wmSet(o);if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})}));
 $('phPow').addEventListener('input',()=>{$('phPowV').textContent=$('phPow').value+'%'});
 $('phUndo').addEventListener('click',()=>{const o=pOps.pop();if(o&&o.t==='cut'){pOps=o.prev.ops;phSet(o.prev.img);phView(1,0,0)}phDraw();phUI()});
 $('phClear').addEventListener('click',()=>{pOps=[];phSet(pOrig);phView(1,0,0);phDraw();phUI()});
