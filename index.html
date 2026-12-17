@@ -940,9 +940,9 @@ footer .copy span{font-size:15px;font-weight:700}
       <span>重ね方</span>
       <button type="button" data-wb="m" aria-pressed="true">乗算</button>
       <button type="button" data-wb="n" aria-pressed="false">ふつう</button>
-      <button type="button" id="phWmL" aria-pressed="true">小さいロゴも</button>
       <label>濃さ<input type="range" id="phWmA" min="10" max="90" step="5" value="45"><output id="phWmAV" for="phWmA">45%</output></label>
       <label>ロゴの大きさ<input type="range" id="phWmS" min="14" max="50" step="1" value="22"></label>
+      <label>列の間隔<input type="range" id="phWmG" min="80" max="260" step="5" value="115"></label>
     </div>
     <div class="ptl" id="phCrp" hidden>
       <span>形</span>
@@ -1352,30 +1352,29 @@ function logoImg(k){
 }
 logoImg('w');logoImg('i');logoImg('p');
 /* 透かし：ロゴを斜めに並べて、写真全体にうすく重ねる
-   c：色（r はレインボー） m：乗算 l：間に小さいロゴの列も入れる a：濃さ s：ロゴの幅 j：写真ごとに少し変える位置と角度 */
-let pWc='r',pWb='m',pWl=true,wmCv=null;
-const wmOp=()=>pOps.find(o=>o.t==='w'),wmSet=o=>Object.assign(o,{c:pWc,m:pWb==='m',l:pWl,a:$('phWmA').value/100,s:+$('phWmS').value/100});
+   c：色（r はレインボー） m：乗算 g：列の間隔 a：濃さ s：ロゴの幅 j：写真ごとに少し変える位置と角度 */
+let pWc='r',pWb='m',wmCv=null;
+const wmOp=()=>pOps.find(o=>o.t==='w'),wmSet=o=>Object.assign(o,{c:pWc,m:pWb==='m',g:$('phWmG').value/100,a:$('phWmA').value/100,s:+$('phWmS').value/100});
 function wmDraw(X,W,H,o){
-  const k=o.c==='r'?'w':o.c,lg=LG[k],D=Math.max(W,H),w=D*o.s,h=w*(lg?lg.naturalHeight/lg.naturalWidth:.24),gx=w*1.22,gy=h*2.5,R=Math.hypot(W,H)/2;
+  const k=o.c==='r'?'w':o.c,lg=LG[k],D=Math.max(W,H),w=D*o.s,h=w*(lg?lg.naturalHeight/lg.naturalWidth:.24),gx=w*1.22,gy=h*o.g,R=Math.hypot(W,H)/2;
   if(!lg)logoImg(k);
   const cv=wmCv=wmCv||document.createElement('canvas');cv.width=W;cv.height=H; /* 一度べつの紙に描いてから重ねる */
   const x=cv.getContext('2d');
   x.save();x.imageSmoothingQuality='high';x.translate(W/2,H/2);x.rotate(-Math.PI/6+(o.j[2]-.5)*.1);
-  x.fillStyle=LGC[k];x.textAlign='center';x.textBaseline='middle';
-  const n=Math.ceil(R/gy)+2,row=(b,q,f)=>{ /* b：列の位置 q：ロゴの大きさの割合 f：横のずれ */
-    const g=gx*q,m=Math.ceil(R/g)+2;x.font=`italic 700 ${w*q*.155}px "Zen Maru Gothic",sans-serif`;
-    for(let i=-m;i<=m;i++){const a=(i+f)*g;if(lg)x.drawImage(lg,a-w*q/2,b-h*q/2,w*q,h*q);else x.fillText('Amazing Jam♪',a,b,w*q)}
-  };
-  for(let j=-n;j<=n;j++){
-    const b=(j+o.j[1])*gy;
-    row(b,1,o.j[0]+(j%2?.5:0));if(o.l)row(b+gy/2,.5,o.j[0]+(j%2?.25:.75));
-  }
+  x.fillStyle=LGC[k];x.font=`italic 700 ${w*.155}px "Zen Maru Gothic",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  const n=Math.ceil(R/gy)+2,m=Math.ceil(R/gx)+2;
+  for(let j=-n;j<=n;j++)for(let i=-m;i<=m;i++){const a=(i+o.j[0]+(j%2?.5:0))*gx,b=(j+o.j[1])*gy;if(lg)x.drawImage(lg,a-w/2,b-h/2,w,h);else x.fillText('Amazing Jam♪',a,b,w)}
   x.restore();
   if(o.c==='r'){ /* ロゴのところだけ、虹色に染める */
     const g=x.createLinearGradient(0,0,W,H);for(let i=0;i<=24;i++)g.addColorStop(i/24,`hsl(${i*45%360},95%,52%)`);
     x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
   }
-  X.save();X.globalAlpha=o.a;if(o.m)X.globalCompositeOperation='multiply';X.drawImage(cv,0,0);X.restore();
+  const dye=c=>{x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over'};
+  X.save();X.globalAlpha=o.a;if(o.m)X.globalCompositeOperation='multiply';
+  if(o.m&&o.c==='w'){ /* 白だけの乗算は何も見えないので、紺の影を乗算してから白を重ねる */
+    const d=Math.max(1,w*.009);dye(LGC.i);X.drawImage(cv,d,d);dye('#fff');X.globalCompositeOperation='source-over';
+  }
+  X.drawImage(cv,0,0);X.restore();
 }
 function box(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 /* スタンプを1つ描く（中心 a,b・大きさ r・色 c） */
@@ -1429,11 +1428,11 @@ $('phCol').innerHTML=PC.map((c,i)=>`<button type="button" data-pc="${c}" style="
 $('phSt').innerHTML=ST.map(([k,n])=>`<button type="button" data-ps="${k}" aria-label="${n}のスタンプ"></button>`).join('');
 function phUI(){
   const on=(a,v)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-'+a)===v));
-  on('pt',pTool);on('pc',pColor);on('ps',pStamp);on('mk',pKind);on('ca',pAsp);on('wc',pWc);on('wb',pWb);$('phWmL').setAttribute('aria-pressed',pWl);
+  on('pt',pTool);on('pc',pColor);on('ps',pStamp);on('mk',pKind);on('ca',pAsp);on('wc',pWc);on('wb',pWb);
   document.querySelectorAll('[data-ps]').forEach(b=>{const k=document.createElement('canvas');k.width=k.height=72;b.dataset.ps==='logo'?stamp(k.getContext('2d'),'logo',36,36,19,pColor):RND.includes(b.dataset.ps)?stamp(k.getContext('2d'),b.dataset.ps,29,41,26,pColor):stamp(k.getContext('2d'),b.dataset.ps,36,36,29,pColor);b.style.backgroundImage=`url(${k.toDataURL()})`});
   $('phMoz').hidden=pTool!=='m';$('phStp').hidden=pTool!=='d';$('phCrp').hidden=pTool!=='c';$('phWm').hidden=pTool!=='w';$('phSzR').hidden=pTool==='c'||pTool==='w';$('phWmAV').textContent=$('phWmA').value+'%';$('phWmB').textContent=wmOp()?'× 透かしを外す':'♪ 透かしを入れる';$('phPowV').textContent=$('phPow').value+'%';
   $('phUndo').disabled=$('phClear').disabled=!pOps.length;
-  $('phHint').textContent=pTool==='w'?(pWb==='m'?'「乗算」は写真になじみますが、暗いところでは見えにくくなります。暗い写真は「ふつう」がおすすめです。':'「ふつう」は、暗い写真でも明るい写真でも見えます。')+'入れたあとでも変えられます。':pTool==='c'?'枠の角を動かして大きさを、枠の中を動かして位置を決めてください。HPでは写真が4:3の形で表示されます。':pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
+  $('phHint').textContent=pTool==='w'?(pWb==='m'&&pWc==='w'?'白の「乗算」は、ロゴに影がついて、明るい写真でも見えます。':pWb==='m'?'「乗算」は写真になじみますが、暗いところでは見えにくくなります。暗い写真は「ふつう」がおすすめです。':'「ふつう」は、暗い写真でも明るい写真でも見えます。')+'入れたあとでも変えられます。':pTool==='c'?'枠の角を動かして大きさを、枠の中を動かして位置を決めてください。HPでは写真が4:3の形で表示されます。':pTool==='m'?'かくしたいところを、指やマウスでなぞってください。小さいところは ＋ か2本指で拡大できます。':'押したところにスタンプがつきます。押したまま動かせます。小さいところは ＋ か2本指で拡大できます。';
 }
 /* 写真全体にモザイクをかけた画像を作り、なぞった所にだけ塗る（k：種類 b：粗さ） */
 function mosaic(k,b){
@@ -1570,13 +1569,12 @@ $('phOv').addEventListener('click',e=>{
   if(c)pColor=c.dataset.pc;if(k)pKind=k.dataset.mk;if(st)pStamp=st.dataset.ps;if(t||c||k||st)phUI();
 });
 $('phWm').addEventListener('click',e=>{
-  const c=e.target.closest('[data-wc]'),b=e.target.closest('[data-wb]'),l=e.target.closest('#phWmL'),o=wmOp();
-  /* 白の乗算は何も見えないので、組み合わせにならないようにする */
-  if(c){pWc=c.dataset.wc;if(pWc==='w')pWb='n'}else if(b){pWb=b.dataset.wb;if(pWb==='m'&&pWc==='w')pWc='r'}else if(l)pWl=!pWl;else if(!e.target.closest('#phWmB'))return;
-  if(c||b||l){if(o)wmSet(o)}else if(o)pOps=pOps.filter(q=>q!==o);else pOps.push(wmSet({t:'w',j:[Math.random(),Math.random(),Math.random()]}));
+  const c=e.target.closest('[data-wc]'),b=e.target.closest('[data-wb]'),o=wmOp();
+  if(c)pWc=c.dataset.wc;else if(b)pWb=b.dataset.wb;else if(!e.target.closest('#phWmB'))return;
+  if(c||b){if(o)wmSet(o)}else if(o)pOps=pOps.filter(q=>q!==o);else pOps.push(wmSet({t:'w',j:[Math.random(),Math.random(),Math.random()]}));
   phDraw();phUI();
 });
-['phWmA','phWmS'].forEach(i=>$(i).addEventListener('input',()=>{$('phWmAV').textContent=$('phWmA').value+'%';const o=wmOp();if(!o)return;wmSet(o);if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})}));
+['phWmA','phWmS','phWmG'].forEach(i=>$(i).addEventListener('input',()=>{$('phWmAV').textContent=$('phWmA').value+'%';const o=wmOp();if(!o)return;wmSet(o);if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;phDraw()})}));
 $('phPow').addEventListener('input',()=>{$('phPowV').textContent=$('phPow').value+'%'});
 $('phUndo').addEventListener('click',()=>{const o=pOps.pop();if(o&&o.t==='cut'){pOps=o.prev.ops;phSet(o.prev.img);phView(1,0,0)}phDraw();phUI()});
 $('phClear').addEventListener('click',()=>{pOps=[];phSet(pOrig);phView(1,0,0);phDraw();phUI()});
