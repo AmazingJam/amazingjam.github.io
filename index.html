@@ -95,8 +95,8 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
     <div>
       <p class="kana">アメイジング ジャム♪</p>
       <h1 style="margin:6px 0 0"><div class="logo big" role="img" aria-label="Amazing Jam♪"></div></h1>
-      <p class="lead">上手さを競うより、<br>音楽を楽しむ心を大切に。</p>
-      <p class="sub">福岡市東区千早で活動する吹奏楽団です。</p>
+      <p class="lead">音楽を楽しむ心を大切に。</p>
+      <p class="sub">福岡市東区千早で活動する吹奏楽団です。<br>10代～60代の男女が在籍しています♪</p>
       <div class="cta">
         <a class="btn pk" href="#join">見学・体験について</a>
         <a class="btn ghost" href="#schedule">練習日程を見る</a>
@@ -331,12 +331,25 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .jc p{font-size:15px;margin:0}
 .fine{margin-top:18px;font-size:14px;color:var(--mute)}
 </style>
+<style>
+/* 見学・体験：初回と2回目以降のカード */
+#join .trs{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.tr1{display:flex;flex-direction:column;overflow:hidden;background:#fff1bd;border:var(--bd);border-radius:24px;box-shadow:var(--sh);text-align:center}
+.tr1 h3{margin:0;padding:10px 12px;background:var(--pink);color:#fff;border-bottom:var(--bd);font-size:17px;font-weight:700;line-height:1.5}
+.tr1 h3 b{font-family:var(--pop);font-weight:400;font-size:24px;margin-right:3px}
+.trb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 10px 24px}
+.trn{font-family:var(--pop);font-size:clamp(64px,8vw,84px);line-height:1.1;color:var(--pink);text-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.trn small{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:24px;color:var(--ink);text-shadow:none;margin-left:8px}
+.trb p{margin:0;font-size:16px;font-weight:700;line-height:1.75;word-break:auto-phrase}
+.trc{background:var(--yel);border:2px solid var(--ink);border-radius:999px;padding:3px 18px;font-size:15px;font-weight:700}
+.tr2{background:#dcecff}.tr2 h3{background:var(--ink)}.tr2 .trn{color:var(--ink);text-shadow:none}
+</style>
 <section id="join">
   <div class="wrap">
     <h2>見学・体験について</h2>
-    <div class="grid">
-      <div class="jc"><div class="num">無料</div><p>初回のみ見学・体験参加は無料です。</p></div>
-      <div class="jc"><div class="num">700<small>円 / 回</small></div><p>2回目以降は練習室利用料・活動維持費として<br class="pcbr">1回700円を徴収します。<br>（当日現金払いのみ）</p></div>
+    <div class="grid trs">
+      <div class="tr1"><h3><b>初回</b>の見学・体験</h3><div class="trb"><div class="trn">無料</div><p>初回のみ見学・体験参加は無料です。</p></div></div>
+      <div class="tr1 tr2"><h3><b>2回目以降</b>の見学・体験</h3><div class="trb"><div class="trn">700<small>円 / 回</small></div><p>2回目以降も見学・体験可能ですが、<br>練習室利用料・活動維持費として<br>1回700円を徴収します。</p><span class="trc">当日現金払いのみ</span></div></div>
     </div>
   </div>
 </section>
@@ -676,7 +689,7 @@ footer .copy{font-size:12px;line-height:1.8;display:flex;flex-wrap:wrap;align-it
 .hero{z-index:1}/* ロゴのあたりには楽器を出さず、キャッチコピーから下にだけ出す */
 .heroins{position:absolute;left:0;right:0;top:46%;bottom:0;pointer-events:none;overflow:hidden}
 .heroins svg{position:absolute;width:120px;height:120px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.12;animation:bgf 36s ease-in-out infinite alternate}
-.heroins .h1{left:30%;top:6%;animation-delay:-10s}
+.heroins .h1{left:40%;top:6%;animation-delay:-10s}
 .heroins .h2{left:3%;bottom:14%;width:90px;height:90px;animation-duration:30s;animation-delay:-4s}
 .heroins .h3{left:42%;bottom:4%;width:130px;height:130px;animation-duration:42s;animation-delay:-18s}
 .heroins .h4{right:4%;top:2%;width:100px;height:100px;animation-duration:34s;animation-delay:-26s}
@@ -776,6 +789,9 @@ footer .copy span{font-size:15px;font-weight:700}
 .eday{border:var(--bd)}
 .toast{border:var(--bd);background:var(--yel);color:var(--ink);box-shadow:var(--shs)}
 /* スマホでは画面の上に出して、ボタンや一覧にかぶらないようにする */
+/* 小さめのスマホ：ロゴとインスタのマークが重ならないようにする */
+@media(max-width:389px){nav .wrap{padding-left:14px;padding-right:14px;gap:7px}nav .mem{font-size:13px;padding:6px 10px}nav .burger{width:44px}}
+@media(max-width:345px){nav .wrap{padding-left:10px;padding-right:10px}nav .logo{width:84px}}
 @media(max-width:600px){.toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));max-width:calc(100% - 140px);text-align:center;font-size:14px;padding:8px 16px;z-index:80}}
 .md .cd{border:2px solid var(--ink)}
 
@@ -1823,7 +1839,7 @@ const onScroll=()=>topBtn.classList.toggle('show',scrollY>500);
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 topBtn.addEventListener('click',()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});setMenu(false)});
 
-/* ヘッダーの楽器は「上手さを競うより、」の行から下に出す */
+/* ヘッダーの楽器は「音楽を楽しむ心を大切に。」の行から下に出す */
 const setHeroIns=()=>{const h=document.querySelector('.hero'),l=document.querySelector('.hero .lead'),b=document.querySelector('.heroins');
   if(h&&l&&b)b.style.top=Math.max(0,l.getBoundingClientRect().top-h.getBoundingClientRect().top-10)+'px'};
 setHeroIns();addEventListener('resize',setHeroIns);addEventListener('load',setHeroIns);document.fonts&&document.fonts.ready.then(setHeroIns);
