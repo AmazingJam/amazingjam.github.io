@@ -335,7 +335,7 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 /* 見学・体験：初回と2回目以降のカード */
 /* 見学・体験：♪の中に「初回」「2回目以降」 */
 #join .trs{grid-template-columns:1fr 1fr;gap:22px}
-.tr1{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;background:#fff;border:var(--bd);border-radius:22px;box-shadow:var(--sh);padding:22px 18px}
+.tr1{display:grid;grid-template-columns:132px minmax(0,262px);gap:16px;align-items:center;justify-content:center;background:#fff;border:var(--bd);border-radius:22px;box-shadow:var(--sh);padding:22px 18px}
 .trm{display:block;width:100%;height:auto;overflow:visible}
 .trm .e{fill:#1e2656;stroke:#1e2656;stroke-width:9;stroke-linejoin:round}
 .trm text{font:900 49px "Zen Maru Gothic",sans-serif;text-anchor:middle;fill:#fff;stroke:#1e2656;stroke-width:9.5;stroke-linejoin:round;paint-order:stroke}
@@ -344,9 +344,10 @@ nav .links{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .links::-we
 .tr1 p{margin:0;font-size:15px;font-weight:500;line-height:1.75}
 .tr1 .trc{margin-top:6px}.trc mark{background:linear-gradient(transparent 58%,#ffe07a 58%,#ffe07a 94%,transparent 94%);color:inherit;font-weight:700;padding:0 4px;margin-left:-4px}
 .trs .sp{display:none}
-@media(max-width:960px){#join .trs{grid-template-columns:1fr;gap:20px}}
-@media(max-width:600px){.tr1{grid-template-columns:102px 1fr;gap:10px;padding:20px 12px}.trm text{stroke-width:8}.trs .pc{display:none}.trs .sp{display:inline}}
-@media(max-width:389px){.tr1{grid-template-columns:88px 1fr;gap:8px;padding:18px 10px}.tr1 p{font-size:13.5px}.trn{font-size:38px}}
+@media(min-width:1080px){.tr1{grid-template-columns:150px minmax(0,280px);gap:22px;padding:26px 18px}.tr1 p{font-size:16px}.trn{font-size:46px}}
+@media(max-width:1020px){#join .trs{grid-template-columns:1fr;gap:20px}}
+@media(max-width:600px){.tr1{grid-template-columns:102px minmax(0,196px);gap:12px;padding:20px 12px}.trm text{stroke-width:8}.trs .pc{display:none}.trs .sp{display:inline}}
+@media(max-width:389px){.tr1{grid-template-columns:88px minmax(0,177px);gap:8px;padding:18px 10px}.tr1 p{font-size:13.5px}.trn{font-size:38px}}
 @media(max-width:340px){.trs .sp{display:none}}
 </style>
 <section id="join">
@@ -673,7 +674,7 @@ nav .links a:hover{background:var(--yel);transform:rotate(-3deg)}
 
 /* 団費 */
 #fee{background:var(--mint)}
-.feebig{color:#fff;text-shadow:4px 4px 0 var(--ink)}
+.feebig{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(45px,7.8vw,72px);color:#fff;text-shadow:4px 4px 0 var(--ink)}
 .feebig small{color:var(--ink);text-shadow:none;font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
 .cal div,.rules div{border:var(--bd);box-shadow:var(--shs);border-radius:16px}
 .cal b{color:var(--pink)}
