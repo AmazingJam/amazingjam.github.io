@@ -418,7 +418,7 @@ footer .copy{grid-column:1/-1;font-size:13px;opacity:.6;border-top:1px solid rgb
         <label><span>ご用件</span><select name="kind" id="qKind">
           <option>見学・体験の申し込み</option><option>入団について</option><option>演奏のご依頼</option><option>その他のご質問</option>
         </select></label>
-        <label><span>内容<em>必須</em></span><textarea name="message" id="qMsg" maxlength="2000" required placeholder="見学希望の日にち・何回目のご参加か・担当楽器・経験の有無などをお書きください"></textarea></label>
+        <label><span>内容<em>必須</em></span><textarea name="message" id="qMsg" maxlength="2000" required placeholder="見学希望の日にち・担当楽器・経験の有無などをお書きください"></textarea></label>
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="cfmsg" id="qMsgBox" role="status" aria-live="polite"></p>
         <button class="btn pk" type="submit" id="qSend">送信する</button>
@@ -1903,13 +1903,13 @@ $('qForm').addEventListener('submit',async e=>{
 });
 /* ご用件ごとに、内容欄の書き方（ひな形）を切り替える */
 const Q_TPL={
-  '見学・体験の申し込み':'【見学希望日】（例：○月○日（金））\n\n【見学・体験は何回目ですか？】（例：初めて、2回目 など）\n\n【担当楽器】\n\n【楽器の経験】（例：中学・高校で5年、ブランク10年 など）\n\n【その他・ご質問】\n',
+  '見学・体験の申し込み':'【見学希望日】（例：○月○日（金））\n\n【担当楽器】\n\n【楽器の経験】（例：中学・高校で5年、ブランク10年 など）\n\n【その他・ご質問】\n',
   '入団について':'',
   '演奏のご依頼':'【イベント名】\n\n【日時】\n\n【場所】\n\n【演奏時間の目安】\n\n【その他】\n',
   'その他のご質問':''
 };
 const Q_PH={
-  '見学・体験の申し込み':'見学希望の日にち・何回目のご参加か・担当楽器・経験の有無などをお書きください',
+  '見学・体験の申し込み':'見学希望の日にち・担当楽器・経験の有無などをお書きください',
   '入団について':'ご質問の内容をお書きください',
   '演奏のご依頼':'イベント名・日時・場所などをお書きください',
   'その他のご質問':'ご質問の内容をお書きください'
